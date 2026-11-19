@@ -14,6 +14,12 @@ interface Props {
   noindex?: boolean;
   /** トップページのみ true（ロード演出を有効化） */
   isHome?: boolean;
+  /** title にすでにサイト名が含まれている場合 true（「｜TRYS HOME（株式会社TRYS）」を付けない） */
+  titleIncludesBrand?: boolean;
+  /** og:image / twitter:image の代替テキスト */
+  ogImageAlt?: string;
+  /** ページ固有の構造化データ（JSON-LD）。サイト共通の事業者情報とは別に出力 */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 const {
   title,
@@ -22,11 +28,22 @@ const {
   ogType = 'website',
   noindex = false,
   isHome = false,
+  titleIncludesBrand = false,
+  ogImageAlt,
+  jsonLd,
 } = Astro.props;
 
-const fullTitle = title ? `${title}｜${site.brand}（${site.corp}）` : `${site.brand}｜東京都町田市のリフォーム会社（${site.corp}）`;
+const fullTitle = title
+  ? titleIncludesBrand
+    ? title
+    : `${title}｜${site.brand}（${site.corp}）`
+  : `${site.brand}｜東京都町田市のリフォーム会社（${site.corp}）`;
+const metaDescription = description.replace(/\s+/g, ' ').trim() || site.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
+// </script> 等で JSON-LD が途切れないよう "<" をエスケープ
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
@@ -35,7 +52,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -44,11 +61,16 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta property="og:site_name" content={`${site.brand}（${site.corp}）`} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -104,6 +126,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
       areaServed: site.serviceAreaList,
       sameAs: [site.instagram],
     })} />
+    {pageJsonLd.map((data) => <script is:inline type="application/ld+json" set:html={toJsonLd(data)} />)}
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>

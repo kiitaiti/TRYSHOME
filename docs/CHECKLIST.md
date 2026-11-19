@@ -10,7 +10,7 @@
 | 4 | microCMS → Netlify の Webhook（再ビルド） | 未 | docs/MICROCMS.md |
 | 5 | Netlify Forms の有効化と通知メールアドレス登録 | 未 | docs/DEPLOY.md §4 。**未設定のままだとフォーム送信は「送信できませんでした」と表示されます** |
 | 6 | 独自ドメイン（tryshome.co.jp）の DNS 切り替えと HTTPS | 未 | docs/DEPLOY.md §3 |
-| 7 | `public/robots.txt` の Sitemap URL を本番ドメインへ | 要確認 | 現在 `https://www.tryshome.co.jp/sitemap-index.xml` |
+| 7 | robots.txt の Sitemap URL を本番ドメインへ | 済 | `src/pages/robots.txt.ts` で SITE_URL から自動生成（既定 `https://tryshome.com/sitemap-index.xml`） |
 | 8 | Google Search Console / アナリティクス（必要なら） | 未 | 計測タグは入れていません |
 
 ## B. 会社に確認が必要な内容（確認が取れるまで公開画面に事実として載せていません）

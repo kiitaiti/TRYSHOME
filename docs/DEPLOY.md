@@ -28,7 +28,7 @@ git push -u origin main
 | --- | --- | --- |
 | `MICROCMS_SERVICE_DOMAIN` | microCMS のサービスID（`https://xxxx.microcms.io` の `xxxx`） | 必須 |
 | `MICROCMS_API_KEY` | microCMS の API キー（GET 権限のみで可） | 必須 |
-| `SITE_URL` | 公開URL（例 `https://www.tryshome.co.jp`） | sitemap / OGP / canonical に使用 |
+| `SITE_URL` | 公開URL（例 `https://tryshome.com`。未設定時の既定値も同じ） | sitemap / OGP / canonical に使用 |
 
 5. **Deploy site** を押す。初回ビルド後、`https://<site-name>.netlify.app` で確認できます。
 
@@ -40,7 +40,7 @@ git push -u origin main
 1. Netlify → Domain management → **Add a domain** で `www.tryshome.co.jp`（と `tryshome.co.jp`）を追加
 2. 現在のDNS管理画面で、Netlify が案内する CNAME / A レコードを設定
 3. HTTPS（Let's Encrypt）は自動で発行されます
-4. `SITE_URL` 環境変数を本番ドメインにし、再デプロイ（`public/robots.txt` の Sitemap 行も同じURLにしてください）
+4. `SITE_URL` 環境変数を本番ドメインにし、再デプロイ（robots.txt の Sitemap 行も自動で同じURLになります）
 
 ## 4. お問い合わせフォーム（Netlify Forms）の有効化
 

@@ -15,7 +15,7 @@ const { items, page, total, base, catSlug, catName } = Astro.props;
 const title = catName ? `施工実績：${catName}` : '施工実績';
 const crumbs = catName ? [{ label: '施工実績', href: '/works/' }, { label: catName }] : [{ label: '施工実績' }];
 ---
-<BaseLayout title={page > 1 ? `${title}（${page}ページ目）` : title} description={`TRYS HOME（東京都町田市）の施工実績${catName ? `：${catName}` : ''}一覧。実際の施工写真とともにご紹介します。`} noindex={page > 1}>
+<BaseLayout title={page > 1 ? `${title}（${page}ページ目）` : title} description={`TRYS HOME（東京都町田市）の施工実績${catName ? `：${catName}` : ''}一覧${page > 1 ? `（${page}ページ目）` : ''}。実際の施工写真とともにご紹介します。`} noindex={page > 1}>
   <PageHero title="施工実績" en="WORKS" image={heroPhoto} />
   <Breadcrumb items={crumbs} />
   <section class="section">

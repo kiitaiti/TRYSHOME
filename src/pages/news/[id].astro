@@ -3,15 +3,75 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumb from '@/components/Breadcrumb.astro';
 import Sugitora from '@/components/Sugitora.astro';
 import CtaSection from '@/components/CtaSection.astro';
-import { getNews, imgUrl, toArray, excerpt, formatDate, newsDate, type NewsItem } from '@/lib/microcms';
+import {
+  getNews,
+  imgUrl,
+  toArray,
+  formatDate,
+  newsDate,
+  newsModified,
+  newsPath,
+  newsSeoTitle,
+  newsDescription,
+  normalizeBodyHtml,
+  type NewsItem,
+} from '@/lib/microcms';
+import { site } from '@/data/site';
+import logo from '@/assets/img/logo-trys-home.png';
 export async function getStaticPaths() {
   const news = await getNews();
+  // URL は既存どおりコンテンツID（/news/{id}/）。slug をURLに使う場合は lib/microcms.ts の newsPath() の説明を参照
   return news.map((n, i) => ({ params: { id: n.id }, props: { item: n, prev: news[i + 1] ?? null, next: news[i - 1] ?? null } }));
 }
 const { item, prev, next } = Astro.props as { item: NewsItem; prev: NewsItem | null; next: NewsItem | null };
 const cat = toArray(item.category)[0] ?? 'お知らせ';
+
+// SEO：microCMS の seoTitle / description を優先し、未入力なら従来どおり title / 本文冒頭
+const seoTitle = newsSeoTitle(item);
+const description = newsDescription(item);
+// seoTitle にサイト名がすでに含まれていれば、サイト名の重複付与をしない
+const titleIncludesBrand = seoTitle.includes(site.brand);
+const ogImage = item.thumbnail ? imgUrl(item.thumbnail, 1200, { height: 630 }) : '/ogp.png';
+const body = normalizeBodyHtml(item.body);
+
+// 構造化データ（Article / BreadcrumbList）
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const pageUrl = new URL(newsPath(item), siteUrl).toString();
+const published = newsDate(item);
+const modified = newsModified(item);
+const orgName = `${site.brand}（${site.corp}）`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: item.title,
+    description,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+    url: pageUrl,
+    image: [new URL(ogImage, siteUrl).toString()],
+    ...(published ? { datePublished: published } : {}),
+    ...(modified ? { dateModified: modified } : {}),
+    articleSection: cat,
+    inLanguage: 'ja',
+    author: { '@type': 'Organization', name: orgName, url: new URL('/', siteUrl).toString() },
+    publisher: {
+      '@type': 'Organization',
+      name: orgName,
+      logo: { '@type': 'ImageObject', url: new URL(logo.src, siteUrl).toString() },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'HOME', item: new URL('/', siteUrl).toString() },
+      { '@type': 'ListItem', position: 2, name: 'お知らせ', item: new URL('/news/', siteUrl).toString() },
+      { '@type': 'ListItem', position: 3, name: item.title, item: pageUrl },
+    ],
+  },
+];
 ---
-<BaseLayout title={item.title} description={excerpt(item.body, 110) || item.title} ogType="article" ogImage={item.thumbnail ? imgUrl(item.thumbnail, 1200, { height: 630 }) : '/ogp.png'}>
+<BaseLayout title={seoTitle} titleIncludesBrand={titleIncludesBrand} description={description} ogType="article" ogImage={ogImage} ogImageAlt={item.title} jsonLd={jsonLd}>
   <Breadcrumb items={[{ label: 'お知らせ', href: '/news/' }, { label: item.title }]} />
   <article class="section">
     <div class="container post">
@@ -19,12 +79,12 @@ const cat = toArray(item.category)[0] ?? 'お知らせ';
         <p class="post__meta"><time datetime={newsDate(item)}>{formatDate(newsDate(item))}</time><span class="post__cat">{cat}</span></p>
         <h1 class="post__title">{item.title}</h1>
       </header>
-      {item.thumbnail && <figure class="post__thumb"><img src={imgUrl(item.thumbnail, 1200)} alt="" width={item.thumbnail.width ?? 1200} height={item.thumbnail.height ?? 800} loading="eager" decoding="async" /></figure>}
-      <div class="prose post__body" set:html={item.body} />
+      {item.thumbnail && <figure class="post__thumb"><img src={imgUrl(item.thumbnail, 1200)} alt={item.title} width={item.thumbnail.width ?? 1200} height={item.thumbnail.height ?? 800} loading="eager" decoding="async" /></figure>}
+      <div class="prose post__body" set:html={body} />
       <nav class="post__nav" aria-label="前後の記事">
-        {prev ? <a href={`/news/${prev.id}/`} rel="prev">‹ {prev.title}</a> : <span />}
+        {prev ? <a href={newsPath(prev)} rel="prev">‹ {prev.title}</a> : <span />}
         <a href="/news/" class="post__nav-list">一覧へ</a>
-        {next ? <a href={`/news/${next.id}/`} rel="next">{next.title} ›</a> : <span />}
+        {next ? <a href={newsPath(next)} rel="next">{next.title} ›</a> : <span />}
       </nav>
       <div class="post__sugi"><Sugitora pose="bow" width={110} /></div>
     </div>
