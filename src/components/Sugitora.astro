@@ -30,7 +30,16 @@ const bubble = say ?? m.say;
 const a = alt ?? m.alt;
 ---
 <div class:list={['sugi', cls, { 'sugi--float': float, 'sugi--say': bubble }]} style={style} aria-hidden={a === '' ? 'true' : undefined}>
-  {bubble && <span class="sugi__bubble" aria-hidden="true">{bubble.split('\n').map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>}
+  {bubble && (
+    <span class="sugi__bubble" aria-hidden="true">
+      {bubble.split('\n').map((l, i) => (
+        <>
+          {i > 0 && <br />}
+          {l.split(/([！!])/).map((part) => (/^[！!]$/.test(part) ? <span class="sugi__ex">!</span> : part))}
+        </>
+      ))}
+    </span>
+  )}
   <Image src={m.src} alt={a} width={width} densities={[1, 2]} loading={loading} />
 </div>
 <style>
@@ -56,6 +65,15 @@ const a = alt ?? m.alt;
     letter-spacing: 0.02em;
     color: #222;
     white-space: nowrap;
+  }
+  /* 縦書きの「！」はフォントによって位置がずれるため、横書きの「!」を中央に置く */
+  .sugi__ex {
+    display: inline-block;
+    writing-mode: horizontal-tb;
+    width: 1em;
+    text-align: center;
+    line-height: 1;
+    font-weight: 900;
   }
   .sugi__bubble::after {
     content: '';
