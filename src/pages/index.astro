@@ -14,8 +14,9 @@ import { reformCategories } from '@/data/reform';
 import { flowSteps, features, faqs } from '@/data/content';
 import FaqList from '@/components/FaqList.astro';
 import { faqJsonLd } from '@/lib/faq';
-import { priceItems, yen } from '@/data/prices';
 import photoDaiku from '@/assets/photos/photo-daiku.jpg';
+import PlanCards from '@/components/PlanCards.astro';
+import { PLAN_PRICE_LABEL } from '@/data/plans';
 import PriceGrid from '@/components/PriceGrid.astro';
 import { popularPrices } from '@/data/prices';
 import { getWorks, getNews, imgUrl } from '@/lib/microcms';
@@ -29,7 +30,6 @@ const featured = works.filter((w) => w.featured).slice(0, 6);
 const topWorks = featured.length >= 3 ? featured : works.slice(0, 6);
 const baWork = works.find((w) => w.beforeImage && w.afterImage);
 const news = (await getNews()).slice(0, 3);
-const fullPrices = priceItems.filter((p) => ['full-house', 'full-mansion', 'water4'].includes(p.id));
 const heroSlides = [
   { src: heroLiving, alt: '明るいリビングダイニング' },
   { src: heroDining, alt: '白を基調としたダイニング' },
@@ -74,6 +74,35 @@ const heroSlides = [
     </div>
   </section>
 
+  <!-- 4. TRYS HOMEの特長 -->
+  <section class="section reason" aria-labelledby="reason-title">
+    <div class="container">
+      <SectionTitle en="REASON" ja="TRYS HOMEが選ばれる理由" id="reason-title" />
+      <div class="reason__wrap">
+        <ol class="reason__list">
+          {
+            features.map((f, i) => (
+              <li class="reason__item reveal" style={`transition-delay:${i * 80}ms`}>
+                <span class="reason__num">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 class="reason__title">{f.title}</h3>
+                  <p class="reason__text">{f.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="reason__sugi">
+          <Sugitora pose="fists" width={260} float />
+          <p class="reason__bubble">職人の技術で<br />丁寧に仕上げます！</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--outline" href="/about/">選ばれる理由をくわしく<span class="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
   <!-- 1.5 フルリフォーム（重点メニュー） -->
   <section class="full" aria-labelledby="full-title">
     <div class="container--wide full__inner">
@@ -89,14 +118,13 @@ const heroSlides = [
           <li>断熱・耐震補強</li>
           <li>水回りまるごと</li>
         </ul>
-        <div class="full__prices">
-          {fullPrices.map((p) => (
-            <div class="full__price"><span>{p.name}</span><strong>{yen(Math.round(p.price / 10000))}<small>万円〜</small></strong></div>
-          ))}
-        </div>
-        <p class="note">※ 税込・工事費込みの目安です。建物の状態・仕様により変動します。</p>
+        <p class="full__pack">
+          <span class="full__pack-label">選べる3スタイル</span>
+          <span class="full__pack-text">断熱・遮音・水回りまで<br class="sp" />まるっと込み</span>
+          <strong>{PLAN_PRICE_LABEL}</strong>
+        </p>
         <div class="full__btns">
-          <a class="btn btn--primary btn--lg" href="/reform/full-renovation/">フルリフォームについて詳しく<span class="arrow"></span></a>
+          <a class="btn btn--primary btn--lg" href="/reform/full-renovation/#plans">3つのプランを詳しく見る<span class="arrow"></span></a>
           <a class="btn full__line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで相談</a>
         </div>
       </div>
@@ -105,6 +133,9 @@ const heroSlides = [
         <Image class="full__img2" src={photoDaiku} alt="木造大工工事の現場" width={420} height={315} loading="lazy" />
         <span class="full__badge">大工<br />自社施工</span>
       </div>
+    </div>
+    <div class="container--wide full__plans">
+      <PlanCards compact />
     </div>
     <a class="full__sound" href="/reform/soundproof/">
       <span class="full__sound-icon"><Icon name="soundproof" /></span>
@@ -197,35 +228,6 @@ const heroSlides = [
       </section>
     )
   }
-
-  <!-- 4. TRYS HOMEの特長 -->
-  <section class="section bg-orange-pale reason" aria-labelledby="reason-title">
-    <div class="container">
-      <SectionTitle en="REASON" ja="TRYS HOMEが選ばれる理由" id="reason-title" />
-      <div class="reason__wrap">
-        <ol class="reason__list">
-          {
-            features.map((f, i) => (
-              <li class="reason__item reveal" style={`transition-delay:${i * 80}ms`}>
-                <span class="reason__num">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 class="reason__title">{f.title}</h3>
-                  <p class="reason__text">{f.text}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="reason__sugi">
-          <Sugitora pose="fists" width={260} float />
-          <p class="reason__bubble">職人の技術で<br />丁寧に仕上げます！</p>
-        </div>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn--outline" href="/about/">選ばれる理由をくわしく<span class="arrow"></span></a>
-      </div>
-    </div>
-  </section>
 
   <!-- 5. 相談から施工までの流れ -->
   <section class="section flow" aria-labelledby="flow-title">
@@ -503,6 +505,40 @@ const heroSlides = [
     padding: 5px 12px;
     border-radius: 999px;
   }
+  .full__plans {
+    width: min(100% - 32px, var(--container-wide));
+    margin: 40px auto 0;
+  }
+  .full__pack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    background: #fff;
+    border: 2px solid #d7261e;
+    border-radius: var(--radius);
+    padding: 12px 18px;
+  }
+  .full__pack-label {
+    background: #d7261e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .full__pack-text {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .full__pack strong {
+    color: #d7261e;
+    font-size: clamp(32px, 3.6vw, 42px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-left: auto;
+  }
   .full__prices {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -622,7 +658,41 @@ const heroSlides = [
     }
   }
   @media (max-width: 600px) {
-    .full__prices {
+    .full__plans {
+    width: min(100% - 32px, var(--container-wide));
+    margin: 40px auto 0;
+  }
+  .full__pack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    background: #fff;
+    border: 2px solid #d7261e;
+    border-radius: var(--radius);
+    padding: 12px 18px;
+  }
+  .full__pack-label {
+    background: #d7261e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .full__pack-text {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .full__pack strong {
+    color: #d7261e;
+    font-size: clamp(32px, 3.6vw, 42px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-left: auto;
+  }
+  .full__prices {
       grid-template-columns: minmax(0, 1fr);
     }
     .full__price {
@@ -801,7 +871,7 @@ const heroSlides = [
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 16px;
-    background: #fff;
+    background: var(--c-orange-pale);
     border-radius: var(--radius-lg);
     padding: 20px 22px;
     border: 1px solid #f5dfc8;

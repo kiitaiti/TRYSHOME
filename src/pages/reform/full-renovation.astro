@@ -11,6 +11,8 @@ import PriceGrid from '@/components/PriceGrid.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import FaqList from '@/components/FaqList.astro';
 import CtaSection from '@/components/CtaSection.astro';
+import PlanCards from '@/components/PlanCards.astro';
+import { planIncludes, planNotes, PLAN_PRICE_LABEL } from '@/data/plans';
 import { site } from '@/data/site';
 import { findReform } from '@/data/reform';
 import { priceByCategory } from '@/data/prices';
@@ -24,7 +26,7 @@ import photoDaiku from '@/assets/photos/photo-daiku.jpg';
 
 const cat = findReform('full-renovation')!;
 const works = (await getWorks()).filter((w) => toArray(w.category).includes(cat.worksCategory)).slice(0, 6);
-const prices = priceByCategory('full-renovation');
+const prices = priceByCategory('full-renovation').filter((p) => !p.id.startsWith('plan-'));
 
 const targets = [
   {
@@ -88,6 +90,7 @@ const flow = [
           <h2 class="intro__title">住まいを、下地から<br />まるごと新しく。</h2>
           <p class="intro__text">{cat.description}</p>
           <ul class="intro__points">
+            <li><Icon name="check" />選べる3スタイル、まるっと込み{PLAN_PRICE_LABEL}</li>
             <li><Icon name="check" />町田市を拠点とする自社職人集団</li>
             <li><Icon name="check" />中古住宅の購入前相談・現地同行</li>
             {site.freeEstimate && <li><Icon name="check" />現地調査・お見積りは無料</li>}
@@ -98,6 +101,21 @@ const flow = [
           <div class="intro__sugi"><Sugitora pose="omakase" width={220} loading="eager" /></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- パッケージプラン -->
+  <section class="section bg-orange-pale" id="plans">
+    <div class="container">
+      <SectionTitle en="PACKAGE PLAN" ja="選べる3つのフルリフォームプラン" />
+      <p class="lead">断熱・遮音・内装・水回り設備まで、<span class="em">まるっと込みで{PLAN_PRICE_LABEL}</span></p>
+      <PlanCards />
+      <div class="inc">
+        <p class="inc__title">3プラン共通　{PLAN_PRICE_LABEL}にふくまれるもの</p>
+        <ul class="inc__list">{planIncludes.map((x) => <li><Icon name="check" />{x}</li>)}</ul>
+        <p class="inc__spec">床は遮音マット＋捨張合板＋フロアタイルの置き床仕様でL-45相当の遮音性能、壁はネオマフォームで断熱。気になる「音」と「寒さ」にもしっかり対応します。</p>
+      </div>
+      <ul class="plan-notes">{planNotes.map((n) => <li>※ {n}</li>)}<li>※ 建物の広さ・構造・劣化の状態によっては追加工事が必要になる場合があり、その際は現地調査のうえ事前にご案内します。</li></ul>
     </div>
   </section>
 
@@ -167,7 +185,8 @@ const flow = [
   <!-- 費用目安 -->
   <section class="section">
     <div class="container">
-      <h2 class="bar-heading">フルリフォームの費用の目安<small>工事費込み・税込</small></h2>
+      <h2 class="bar-heading">部分的なリノベーションの費用の目安<small>工事費込み・税込</small></h2>
+      <p style="margin-bottom:16px">「家まるごとではなく、LDKと水回りだけ」といったご要望にも対応します。</p>
       <PriceGrid items={prices} />
     </div>
   </section>
@@ -250,6 +269,14 @@ const flow = [
   .intro__visual > :global(img) { width: 100%; height: auto; border-radius: var(--radius-lg); }
   .intro__sugi { position: absolute; right: -12px; bottom: -36px; width: clamp(130px, 18vw, 210px); }
 
+  .inc { margin-top: 28px; background: #fff; border: 2px solid var(--c-orange); border-radius: var(--radius-lg); padding: 22px 24px; }
+  .inc__title { font-weight: 700; font-size: 18px; color: var(--c-orange-dark); margin-bottom: 10px; }
+  .inc__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+  .inc__list li { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .inc__list svg { width: 20px; height: 20px; color: var(--c-orange); flex: none; }
+  .inc__spec { margin-top: 12px; font-size: 14px; }
+  .plan-notes { margin-top: 12px; font-size: 13px; color: var(--c-muted); line-height: 1.9; }
+  @media (max-width: 700px) { .inc__list { grid-template-columns: minmax(0, 1fr); } }
   .targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .target { background: #fff; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--c-gray-line); }
   .target__img img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }

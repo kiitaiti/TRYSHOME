@@ -19,6 +19,7 @@ import photoDaiku from '@/assets/photos/photo-daiku.jpg';
 import photoAircon from '@/assets/photos/photo-aircon.jpg';
 import photoDining from '@/assets/photos/hero-dining.jpg';
 import photoLiving from '@/assets/photos/hero-living.jpg';
+import { plans, PLAN_PRICE } from '@/data/plans';
 
 export interface PriceItem {
   id: string;
@@ -37,41 +38,32 @@ export interface PriceItem {
   /** 価格の後の注記（例：本体別） */
   priceNote?: string;
   photo?: ImageMetadata;
+  /** 詳細ページ（あれば「詳しくはこちら」を表示） */
+  href?: string;
+  /** 固定価格（「〜」を付けない） */
+  fixed?: boolean;
+  /** 価格ラベル（既定：工事費込みの目安） */
+  label?: string;
   /** トップページに出す人気メニュー */
   popular?: boolean;
 }
 
+const planItems: PriceItem[] = plans.map((pl) => ({
+  id: `plan-${pl.slug}`,
+  category: 'full-renovation',
+  catch: pl.catch,
+  name: `フルリフォーム ${pl.name}`,
+  spec: ['断熱・遮音・内装・水回り設備までまるっと込み', '戸建て・マンションの全面リフォームに'],
+  price: PLAN_PRICE,
+  fixed: true,
+  label: 'まるっと込み',
+  photo: pl.main,
+  href: `/reform/full-renovation/${pl.slug}/`,
+}));
+
 export const priceItems: PriceItem[] = [
-  // ---- フルリフォーム・中古住宅リノベーション ----
-  {
-    id: 'full-house',
-    category: 'full-renovation',
-    catch: '内装も水回りも、家じゅうまるごと新しく',
-    name: '戸建てフルリフォーム',
-    spec: ['延床30坪程度・内装と水回り設備の全面改修', '間取り・仕様により変動'],
-    price: 8000000,
-    photo: photoLiving,
-    popular: true,
-  },
-  {
-    id: 'full-skeleton',
-    category: 'full-renovation',
-    catch: '骨組みから見直す、スケルトンリフォーム',
-    name: '戸建てスケルトンリフォーム',
-    spec: ['延床30坪程度・内部を解体して下地・断熱から再生', '耐震補強・断熱改修を含む場合'],
-    price: 15000000,
-    photo: photoDaiku,
-  },
-  {
-    id: 'full-mansion',
-    category: 'full-renovation',
-    catch: '中古マンションを自分好みの住まいに',
-    name: 'マンション フルリフォーム',
-    spec: ['専有面積70㎡程度・内装と水回りの全面改修', '管理規約により工事内容に制限あり'],
-    price: 6000000,
-    photo: photoDining,
-    popular: true,
-  },
+  // ---- フルリフォーム・中古住宅リノベーション（パッケージ） ----
+  ...planItems,
   {
     id: 'ldk',
     category: 'full-renovation',
@@ -181,6 +173,7 @@ export const priceItems: PriceItem[] = [
     spec: ['I型 間口2550mmの標準的な交換', '解体・処分・設備接続込み'],
     price: 700000,
     photo: photoKitchen,
+    popular: true,
   },
   {
     id: 'ih',
@@ -199,6 +192,7 @@ export const priceItems: PriceItem[] = [
     spec: ['間口750mmの標準的な交換', '既存洗面台の撤去・処分込み'],
     price: 150000,
     photo: photoWashstand,
+    popular: true,
   },
 
   // ---- 内装 ----

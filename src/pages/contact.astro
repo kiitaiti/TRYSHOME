@@ -109,6 +109,10 @@ import { reformCategories } from '@/data/reform';
     const t = new URLSearchParams(location.search).get('type');
     const sel = form.querySelector<HTMLSelectElement>('#f-category');
     if (t && sel && preset[t]) sel.value = preset[t];
+    const planNames: Record<string, string> = { california: 'カリフォルニアスタイル', vintage: 'ヴィンテージスタイル', hawaiian: 'ハワイアンスタイル' };
+    const pl = new URLSearchParams(location.search).get('plan');
+    const msg = form.querySelector<HTMLTextAreaElement>('#f-message');
+    if (pl && planNames[pl] && msg && !msg.value) msg.value = `フルリフォームの「${planNames[pl]}」プラン（1,000万円）について相談したいです。\n`;
     const status = document.getElementById('form-status') as HTMLElement;
     const submitBtn = document.getElementById('form-submit') as HTMLButtonElement;
     const setErr = (name: string, msg: string) => {

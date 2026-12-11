@@ -22,13 +22,14 @@ const cat = reformCategories.find((c) => c.slug === item.category);
     <p class="price-card__name">{item.name}</p>
     <ul class="price-card__spec">{item.spec.map((s) => <li>{s}</li>)}</ul>
     <div class="price-card__price">
-      <span class="price-card__label">工事費込みの目安</span>
+      <span class="price-card__label">{item.label ?? '工事費込みの目安'}</span>
       <p class="price-card__amount">
         {item.unit && <span class="price-card__unit">{item.unit}</span>}
-        <strong>{yen(item.price)}</strong><span class="price-card__yen">円〜</span><span class="price-card__tax">(税込{item.priceNote ? `・${item.priceNote}` : ''})</span>
+        <strong>{yen(item.price)}</strong><span class="price-card__yen">円{item.fixed ? '' : '〜'}</span><span class="price-card__tax">(税込{item.priceNote ? `・${item.priceNote}` : ''})</span>
       </p>
     </div>
     <div class="price-card__btns">
+      {item.href && <a class="price-card__btn price-card__btn--more" href={item.href}>詳しくはこちら ›</a>}
       <a class="price-card__btn price-card__btn--line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで相談</a>
       <a class="price-card__btn price-card__btn--est" href="/contact/">見積り依頼</a>
     </div>
@@ -165,6 +166,9 @@ const cat = reformCategories.find((c) => c.slug === item.category);
   .price-card__btn svg {
     width: 18px;
     height: 18px;
+  }
+  .price-card__btn--more {
+    background: var(--c-black);
   }
   .price-card__btn--line {
     background: #06c755;
