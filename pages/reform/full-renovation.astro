@@ -1,0 +1,327 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+import Sugitora from '@/components/Sugitora.astro';
+import Icon from '@/components/Icon.astro';
+import TroubleBox from '@/components/TroubleBox.astro';
+import PriceGrid from '@/components/PriceGrid.astro';
+import WorkCard from '@/components/WorkCard.astro';
+import FaqList from '@/components/FaqList.astro';
+import CtaSection from '@/components/CtaSection.astro';
+import PlanCards from '@/components/PlanCards.astro';
+import { planIncludes, planNotes, PLAN_PRICE_LABEL } from '@/data/plans';
+import { site } from '@/data/site';
+import { findReform } from '@/data/reform';
+import { priceByCategory } from '@/data/prices';
+import { fullRenoFaqs } from '@/data/landing';
+import { faqJsonLd } from '@/lib/faq';
+import { getWorks, toArray } from '@/lib/microcms';
+import heroLiving from '@/assets/photos/hero-living.jpg';
+import heroDining from '@/assets/photos/hero-dining.jpg';
+import heroKitchen from '@/assets/photos/hero-kitchen.jpg';
+import photoDaiku from '@/assets/photos/photo-daiku.jpg';
+
+const cat = findReform('full-renovation')!;
+const works = (await getWorks()).filter((w) => toArray(w.category).includes(cat.worksCategory)).slice(0, 6);
+const prices = priceByCategory('full-renovation').filter((p) => !p.id.startsWith('plan-'));
+
+const targets = [
+  {
+    no: '01',
+    title: '中古住宅を買って、自分好みにリノベーションしたい',
+    text: '新築より費用を抑えて、立地も間取りも理想に近づけたい方へ。物件探しの段階から、構造の状態とリノベーション費用の目安をお伝えします。',
+    photo: heroDining,
+  },
+  {
+    no: '02',
+    title: '築30〜40年の自宅・実家を、まるごと直したい',
+    text: '寒さ・きしみ・使いにくい間取りなど、長く住んだ家の気になるところをまとめて解決。住み慣れた場所で、新築のような暮らしを。',
+    photo: heroKitchen,
+  },
+];
+
+const strengths = [
+  {
+    title: '見えない下地・構造から直せる',
+    text: '石膏ボード貼り専門で10年以上、2024年からは木造大工工事をメインに展開。解体後に見える土台・柱・断熱材の状態を職人自身が確認し、必要な補強や断熱改修まで行います。',
+  },
+  {
+    title: 'ツーバイフォーも在来工法も',
+    text: '一般社団法人 日本ツーバイフォー建築協会に加盟。在来工法（木造軸組）の住宅はもちろん、間取り変更に制約の多いツーバイフォー住宅の改修もご相談ください。',
+  },
+  {
+    title: '大手ハウスメーカーの現場で培った施工品質',
+    text: '株式会社一条工務店・株式会社ひかり建設との取引実績があり、東京都知事許可（般-6）第158376号を取得。LIXIL リフォームネットにも加盟しています。',
+  },
+  {
+    title: '設計・施工・資材販売まで一貫',
+    text: '建築工事の設計・施工・監理から住設資材の販売まで自社で対応。中間マージンを抑えた適正価格でご提案します。',
+  },
+];
+
+const flow = [
+  { title: 'ご相談', text: 'お電話・フォーム・LINEで、ご希望やお悩みをお聞かせください。写真を送っていただくだけでもOKです。' },
+  { title: '物件の現地同行（中古住宅購入前の方）', text: '内覧に同行し、構造・劣化の状態とリノベーション費用の目安を確認します。' },
+  { title: '現地調査・劣化診断', text: '床下・小屋裏・水回りなどを確認し、直すべきところを洗い出します。' },
+  { title: 'プラン・お見積り', text: '間取り・仕様・ご予算に合わせてプランとお見積りをご提案します。' },
+  { title: 'ご契約・着工', text: '解体 → 下地・構造補強・断熱 → 設備 → 内装の順に、職人が丁寧に施工します。' },
+  { title: '完成・お引き渡し', text: '仕上がりを一緒に確認してお引き渡し。その後のメンテナンスもご相談ください。' },
+];
+---
+
+<BaseLayout
+  title="町田市のフルリフォーム・中古住宅リノベーション｜大工自社施工のTRYS HOME"
+  rawTitle
+  description="町田市のフルリフォーム・中古住宅リノベーションはTRYS HOMEへ。中古住宅購入前の現地同行から、間取り変更・断熱・耐震補強まで大工が自社施工。費用の目安と施工の流れをご紹介します。"
+  jsonLd={[faqJsonLd(fullRenoFaqs)]}
+>
+  <PageHero title="町田市のフルリフォーム・中古住宅リノベーション" en="FULL RENOVATION" image={heroLiving} alt="フルリフォームで生まれ変わったリビング" />
+  <Breadcrumb items={[{ label: 'リフォームメニュー', href: '/reform/' }, { label: 'フルリフォーム・中古住宅リノベーション' }]} />
+
+  <!-- 導入 -->
+  <section class="section">
+    <div class="container">
+      <div class="intro">
+        <div class="intro__body">
+          <p class="intro__en">FULL RENOVATION</p>
+          <h2 class="intro__title">住まいを、下地から<br />まるごと新しく。</h2>
+          <p class="intro__text">{cat.description}</p>
+          <ul class="intro__points">
+            <li><Icon name="check" />選べる3スタイル、まるっと込み{PLAN_PRICE_LABEL}</li>
+            <li><Icon name="check" />町田市を拠点とする自社職人集団</li>
+            <li><Icon name="check" />中古住宅の購入前相談・現地同行</li>
+            {site.freeEstimate && <li><Icon name="check" />現地調査・お見積りは無料</li>}
+          </ul>
+        </div>
+        <div class="intro__visual">
+          <Image src={heroLiving} alt="明るいLDKにリフォームしたリビング" width={900} height={675} loading="eager" />
+          <div class="intro__sugi"><Sugitora pose="omakase" width={220} loading="eager" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- パッケージプラン -->
+  <section class="section bg-orange-pale" id="plans">
+    <div class="container">
+      <SectionTitle en="PACKAGE PLAN" ja="選べる3つのフルリフォームプラン" />
+      <p class="lead">断熱・遮音・内装・水回り設備まで、<span class="em">まるっと込みで{PLAN_PRICE_LABEL}</span></p>
+      <PlanCards />
+      <div class="inc">
+        <p class="inc__title">3プラン共通　{PLAN_PRICE_LABEL}にふくまれるもの</p>
+        <ul class="inc__list">{planIncludes.map((x) => <li><Icon name="check" />{x}</li>)}</ul>
+        <p class="inc__spec">床は遮音マット＋捨張合板＋フロアタイルの置き床仕様でL-45相当の遮音性能、壁はネオマフォームで断熱。団地・マンションで気になる「音」と「寒さ」にしっかり対応します。</p>
+      </div>
+      <ul class="plan-notes">{planNotes.map((n) => <li>※ {n}</li>)}<li>※ 戸建て住宅のフルリフォームは、建物の状態を確認のうえ個別にお見積りします。</li></ul>
+    </div>
+  </section>
+
+  <!-- 2つのターゲット -->
+  <section class="section bg-gray">
+    <div class="container">
+      <SectionTitle en="FOR YOU" ja="こんな方におすすめです" />
+      <div class="targets">
+        {targets.map((t) => (
+          <article class="target reveal">
+            <div class="target__img"><Image src={t.photo} alt="" width={720} height={480} loading="lazy" /></div>
+            <div class="target__body">
+              <span class="target__no">{t.no}</span>
+              <h3 class="target__title">{t.title}</h3>
+              <p>{t.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div style="margin-top:32px">
+        <TroubleBox items={cat.troubles} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 中古住宅購入前の相談 -->
+  <section class="section">
+    <div class="container">
+      <div class="pre">
+        <div class="pre__img">
+          <Image src={photoDaiku} alt="木造住宅の構造（施工中の現場）" width={720} height={540} loading="lazy" />
+        </div>
+        <div class="pre__body">
+          <p class="pre__label">中古住宅をご検討中の方へ</p>
+          <h2 class="pre__title">買う前に、大工の目で<br />構造をチェックします</h2>
+          <p>
+            中古住宅は、見た目がきれいでも壁の中や床下に問題を抱えていることがあります。TRYS HOMEでは物件の内覧に同行し、
+            雨漏りの跡・シロアリ被害・床の傾き・間取り変更で抜けない柱の位置などを確認したうえで、リノベーション費用の目安をお伝えします。
+          </p>
+          <p class="note" style="margin-top:10px">「この物件で理想の間取りにできる？」「総額いくらになる？」を、購入を決める前に確認できます。</p>
+          <div class="btn-row" style="justify-content:flex-start">
+            <a class="btn btn--primary" href="/contact/?type=full">購入前の相談をする<span class="arrow"></span></a>
+            <a class="btn pre__line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで物件情報を送る</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 強み -->
+  <section class="section bg-orange-pale">
+    <div class="container">
+      <SectionTitle en="STRENGTH" ja="TRYS HOMEのフルリフォームが選ばれる理由" />
+      <ol class="strengths">
+        {strengths.map((s, i) => (
+          <li class="strength reveal">
+            <span class="strength__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="strengths__sugi"><Sugitora pose="fists" width={170} /></div>
+    </div>
+  </section>
+
+  <!-- 費用目安 -->
+  <section class="section">
+    <div class="container">
+      <h2 class="bar-heading">部分的なリノベーションの費用の目安<small>工事費込み・税込</small></h2>
+      <p style="margin-bottom:16px">「家まるごとではなく、LDKと水回りだけ」といったご要望にも対応します。</p>
+      <PriceGrid items={prices} />
+    </div>
+  </section>
+
+  <!-- 補助金 -->
+  <section class="section-tight bg-gray subsidy">
+    <div class="container">
+      <div class="subsidy__box">
+        <h2 class="subsidy__title">補助金の活用もご相談ください</h2>
+        <p>
+          窓や断熱の省エネ改修、高効率給湯器への交換、耐震改修などは、国や町田市の補助制度の対象になる場合があります。
+          補助金を使えるかどうかで工事の内容や時期の最適解が変わるため、プランづくりの段階からご相談ください。
+        </p>
+        <p class="note" style="margin-top:8px">※ 制度の内容・予算・受付期間は年度ごとに変わります。最新の条件を確認しながらご案内します。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流れ -->
+  <section class="section">
+    <div class="container">
+      <SectionTitle en="FLOW" ja="フルリフォームの流れ" />
+      <ol class="flow">
+        {flow.map((f, i) => (
+          <li class="flow__step reveal">
+            <span class="flow__num">{i + 1}</span>
+            <div><h3>{f.title}</h3><p>{f.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 施工事例 -->
+  <section class="section bg-gray">
+    <div class="container">
+      <h2 class="bar-heading">フルリフォーム・リノベーションの施工事例</h2>
+      {works.length > 0 ? (
+        <div class="grid grid--3">{works.map((w) => <WorkCard work={w} />)}</div>
+      ) : (
+        <p class="note">施工事例は順次掲載していきます。過去の事例の写真をご覧になりたい方はお気軽にお問い合わせください。</p>
+      )}
+      <div class="btn-row">
+        <a class="btn btn--outline" href="/works/category/full-renovation/">フルリフォームの事例をもっと見る<span class="arrow"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section bg-orange-light">
+    <div class="container">
+      <SectionTitle en="FAQ" ja="フルリフォームのよくあるご質問" />
+      <FaqList items={fullRenoFaqs} />
+    </div>
+  </section>
+
+  <!-- 防音への導線 -->
+  <section class="section-tight">
+    <div class="container">
+      <a class="xlink" href="/reform/soundproof/">
+        <span class="xlink__icon"><Icon name="soundproof" /></span>
+        <span class="xlink__body"><strong>防音工事もご相談ください</strong>ピアノ・楽器、テレワーク、生活音の対策まで。リフォームと同時の施工も可能です。</span>
+        <span class="xlink__arrow">›</span>
+      </a>
+    </div>
+  </section>
+
+  <CtaSection pose="wave" />
+</BaseLayout>
+
+<style>
+  .intro { display: grid; gap: 32px; align-items: center; }
+  .intro__en { font-family: var(--font-en); font-weight: 700; color: var(--c-orange); letter-spacing: 0.15em; font-size: 14px; }
+  .intro__title { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.45; margin: 6px 0 16px; }
+  .intro__text { font-size: 15px; }
+  .intro__points { display: grid; gap: 8px; margin-top: 18px; }
+  .intro__points li { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .intro__points svg { width: 22px; height: 22px; color: var(--c-orange); flex: none; }
+  .intro__visual { position: relative; }
+  .intro__visual > :global(img) { width: 100%; height: auto; border-radius: var(--radius-lg); }
+  .intro__sugi { position: absolute; right: -12px; bottom: -36px; width: clamp(130px, 18vw, 210px); }
+
+  .inc { margin-top: 28px; background: #fff; border: 2px solid var(--c-orange); border-radius: var(--radius-lg); padding: 22px 24px; }
+  .inc__title { font-weight: 700; font-size: 18px; color: var(--c-orange-dark); margin-bottom: 10px; }
+  .inc__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+  .inc__list li { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .inc__list svg { width: 20px; height: 20px; color: var(--c-orange); flex: none; }
+  .inc__spec { margin-top: 12px; font-size: 14px; }
+  .plan-notes { margin-top: 12px; font-size: 13px; color: var(--c-muted); line-height: 1.9; }
+  @media (max-width: 700px) { .inc__list { grid-template-columns: minmax(0, 1fr); } }
+  .targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .target { background: #fff; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--c-gray-line); }
+  .target__img img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .target__body { padding: 20px 22px 24px; }
+  .target__no { font-family: var(--font-en); font-weight: 700; font-size: 28px; color: var(--c-orange); line-height: 1; }
+  .target__title { font-size: 19px; line-height: 1.5; margin: 6px 0 8px; }
+  .target__body p { font-size: 15px; }
+
+  .pre { display: grid; gap: 28px; align-items: center; }
+  .pre__img img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+  .pre__label { display: inline-block; background: var(--c-orange); color: #fff; font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 4px; }
+  .pre__title { font-size: clamp(22px, 3vw, 30px); line-height: 1.5; margin: 10px 0 14px; }
+  .pre__line { background: #06c755; color: #fff; }
+  .pre__line svg { width: 20px; height: 20px; }
+
+  .strengths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .strength { background: #fff; border-radius: var(--radius-lg); padding: 22px 24px; border: 1px solid #f5dfc8; }
+  .strength__num { font-family: var(--font-en); font-weight: 700; color: var(--c-orange); font-size: 26px; line-height: 1; }
+  .strength h3 { font-size: 18px; margin: 8px 0 6px; }
+  .strength p { font-size: 14px; }
+  .strengths__sugi { width: 130px; margin: 20px auto 0; }
+
+  .subsidy__box { background: #fff; border: 2px solid var(--c-orange); border-radius: var(--radius-lg); padding: 24px 26px; }
+  .subsidy__title { font-size: 20px; color: var(--c-orange-dark); margin-bottom: 8px; }
+
+  .flow { display: grid; gap: 12px; max-width: 820px; margin-inline: auto; }
+  .flow__step { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; background: #fff; border-radius: var(--radius); padding: 16px 20px; border: 1px solid var(--c-gray-line); }
+  .flow__num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-orange); color: #fff; font-family: var(--font-en); font-weight: 700; font-size: 18px; }
+  .flow__step h3 { font-size: 17px; }
+  .flow__step p { font-size: 14px; color: var(--c-muted); }
+
+  .xlink { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; border: 2px solid var(--c-black); border-radius: var(--radius-lg); padding: 20px 24px; background: #fff; }
+  .xlink:hover { background: var(--c-orange-pale); opacity: 1; }
+  .xlink__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c-black); color: #fff; }
+  .xlink__icon svg { width: 30px; height: 30px; }
+  .xlink__body { font-size: 14px; }
+  .xlink__body strong { display: block; font-size: 18px; margin-bottom: 2px; }
+  .xlink__arrow { font-size: 30px; color: var(--c-orange); font-weight: 700; }
+
+  @media (min-width: 900px) {
+    .intro { grid-template-columns: 1fr 1.1fr; gap: 48px; }
+    .pre { grid-template-columns: 1fr 1.1fr; gap: 44px; }
+  }
+  @media (max-width: 760px) {
+    .targets, .strengths { grid-template-columns: minmax(0, 1fr); }
+    .intro__sugi { width: 110px; right: 0; bottom: -28px; }
+  }
+</style>

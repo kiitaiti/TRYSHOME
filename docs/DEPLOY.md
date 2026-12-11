@@ -28,19 +28,34 @@ git push -u origin main
 | --- | --- | --- |
 | `MICROCMS_SERVICE_DOMAIN` | microCMS のサービスID（`https://xxxx.microcms.io` の `xxxx`） | 必須 |
 | `MICROCMS_API_KEY` | microCMS の API キー（GET 権限のみで可） | 必須 |
-| `SITE_URL` | 公開URL（例 `https://tryshome.com`。未設定時の既定値も同じ） | sitemap / OGP / canonical に使用 |
+| `SITE_URL` | 公開URL（例 `https://www.tryshome.co.jp`） | sitemap / OGP / canonical に使用 |
 
 5. **Deploy site** を押す。初回ビルド後、`https://<site-name>.netlify.app` で確認できます。
 
-> キーが未設定のまま production をビルドすると、意図しないサンプルデータ公開を防ぐためビルドが失敗します。
-> Deploy Preview（プルリクエスト）や branch deploy ではサンプルデータでビルドされます。
+> キーが未設定でもサンプルデータでビルドされます。microCMS 接続後は `REQUIRE_CMS` = `true` を追加しておくと、キーが消えた場合にビルドが失敗して誤公開を防げます。
 
 ## 3. 独自ドメイン（tryshome.co.jp）の設定
 
 1. Netlify → Domain management → **Add a domain** で `www.tryshome.co.jp`（と `tryshome.co.jp`）を追加
 2. 現在のDNS管理画面で、Netlify が案内する CNAME / A レコードを設定
 3. HTTPS（Let's Encrypt）は自動で発行されます
-4. `SITE_URL` 環境変数を本番ドメインにし、再デプロイ（robots.txt の Sitemap 行も自動で同じURLになります）
+4. `SITE_URL` 環境変数を本番ドメインにし、再デプロイ（`public/robots.txt` の Sitemap 行も同じURLにしてください）
+
+## 3.5 旧サイト（www.tryshome.co.jp）の統合
+
+ロードマップ資料の推奨どおり、旧サイトの全ページから `https://tryshome.com/` への **301リダイレクト** を設定してください（旧サイトのサーバー側で設定します）。
+主なページの対応先：
+
+| 旧URL | 新URL |
+| --- | --- |
+| /company.html | /company/ |
+| /business.html | /reform/ |
+| /news.html | /news/ |
+| /contact.html | /contact/ |
+| /access.html | /company/ |
+| /recruit.html | / |
+
+あわせて、Googleビジネスプロフィール・Instagram・TikTok・公式LINE・リフォームパーク・日本ツーバイフォー建築協会・LIXILリフォームネットのリンク先を `https://tryshome.com/` に変更してください。
 
 ## 4. お問い合わせフォーム（Netlify Forms）の有効化
 

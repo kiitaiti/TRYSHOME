@@ -1,0 +1,409 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import Sugitora from '@/components/Sugitora.astro';
+import Icon from '@/components/Icon.astro';
+import CtaSection from '@/components/CtaSection.astro';
+import { site } from '@/data/site';
+import { plans, planIncludes, planNotes, PLAN_PRICE, PLAN_PRICE_LABEL, PLAN_PRICE_NOTE, type Plan } from '@/data/plans';
+
+export function getStaticPaths() {
+  return plans.map((p) => ({ params: { plan: p.slug }, props: { plan: p } }));
+}
+const { plan } = Astro.props as { plan: Plan };
+const idx = plans.findIndex((p) => p.slug === plan.slug);
+const others = plans.filter((p) => p.slug !== plan.slug);
+const productLd = {
+  '@type': 'Product',
+  name: `フルリフォーム ${plan.name}パッケージ`,
+  description: plan.text,
+  brand: { '@type': 'Brand', name: site.brand },
+  offers: { '@type': 'Offer', price: PLAN_PRICE, priceCurrency: 'JPY', availability: 'https://schema.org/InStock' },
+};
+---
+
+<BaseLayout
+  title={`${plan.name}のフルリフォーム（${PLAN_PRICE_LABEL} まるっと込み）｜町田市のTRYS HOME`}
+  rawTitle
+  description={`TRYS HOMEのフルリフォーム パッケージ「${plan.name}」。${plan.catch}。断熱・遮音・水回り設備までまるっと込みで${PLAN_PRICE_LABEL}（税込）。団地・マンションのリノベーションにおすすめです。`}
+  jsonLd={[productLd]}
+>
+  <Breadcrumb
+    items={[
+      { label: 'リフォームメニュー', href: '/reform/' },
+      { label: 'フルリフォーム', href: '/reform/full-renovation/' },
+      { label: plan.name },
+    ]}
+  />
+
+  <section class="pv" style={`--plan:${plan.color}`}>
+    <div class="container--wide pv__inner">
+      <div class="pv__img">
+        <Image src={plan.main} alt={`${plan.name}の完成イメージ（リビング）`} width={1200} height={870} loading="eager" fetchpriority="high" />
+      </div>
+      <div class="pv__body">
+        <p class="pv__no">FULL RENOVATION PLAN {idx + 1}</p>
+        <h1 class="pv__title"><span class="pv__en">{plan.en}</span>{plan.name}</h1>
+        <p class="pv__catch">{plan.catch}</p>
+        <p class="pv__text">{plan.text}</p>
+        <div class="pv__price">
+          <span class="pv__price-label">{PLAN_PRICE_NOTE}</span>
+          <strong>{PLAN_PRICE_LABEL}</strong>
+        </div>
+        <div class="pv__btns">
+          <a class="btn btn--primary btn--lg" href={`/contact/?type=full&plan=${plan.slug}`}>このプランで相談する<span class="arrow"></span></a>
+          <a class="btn pv__line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで相談</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 部屋ごとの完成イメージ -->
+  <section class="section" style={`--plan:${plan.color}`}>
+    <div class="container">
+      <h2 class="bar-heading">お部屋ごとの完成イメージ</h2>
+      <ul class="rooms">
+        {plan.rooms.map((r, i) => (
+          <li class:list={['room', { 'room--wide': i === 0 }]}>
+            <Image src={r.photo} alt={`${plan.name}の${r.label}（完成イメージ）`} width={i === 0 ? 900 : 520} height={i === 0 ? 600 : 520} loading="lazy" />
+            <span class="room__label">{r.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 仕様 -->
+  <section class="section bg-gray" style={`--plan:${plan.color}`}>
+    <div class="container spec">
+      <div>
+        <h2 class="bar-heading">仕様のポイント</h2>
+        <dl class="spec__list">
+          {plan.specs.map((s) => (
+            <div><dt>{s.label}</dt><dd>{s.text}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <h2 class="bar-heading">カラー＆マテリアル</h2>
+        <figure class="spec__material">
+          <Image src={plan.material} alt={`${plan.name}のカラー＆マテリアル（壁・アクセントウォール・天井・床・アクセントカラー）`} width={480} height={520} loading="lazy" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 込み内容 -->
+  <section class="section" style={`--plan:${plan.color}`}>
+    <div class="container">
+      <div class="inc">
+        <div class="inc__head">
+          <p class="inc__label">{PLAN_PRICE_NOTE}</p>
+          <p class="inc__price">{PLAN_PRICE_LABEL}</p>
+          <p class="inc__sub">にふくまれるもの</p>
+        </div>
+        <ul class="inc__list">
+          {planIncludes.map((x) => <li><Icon name="check" />{x}</li>)}
+        </ul>
+        <div class="inc__sugi"><Sugitora pose="thumbs" width={150} /></div>
+      </div>
+      <ul class="notes">
+        {planNotes.map((n) => <li>※ {n}</li>)}
+        <li>※ 物件の広さ・状態によって工事内容が変わる場合は、現地調査のうえ事前にご案内します。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ほかのプラン -->
+  <section class="section-tight bg-orange-pale">
+    <div class="container">
+      <h2 class="bar-heading">ほかのスタイルも見る</h2>
+      <div class="others">
+        {others.map((o) => (
+          <a class="other" href={`/reform/full-renovation/${o.slug}/`} style={`--plan:${o.color}`}>
+            <Image src={o.main} alt="" width={360} height={260} loading="lazy" />
+            <span><small>{o.en}</small>{o.name}<em>{PLAN_PRICE_LABEL}</em></span>
+          </a>
+        ))}
+      </div>
+      <p class="text-center" style="margin-top:20px">
+        <a class="back" href="/reform/full-renovation/">フルリフォームについて詳しく見る ›</a>
+      </p>
+    </div>
+  </section>
+
+  <CtaSection pose="omakase" />
+</BaseLayout>
+
+<style>
+  .pv {
+    background: var(--c-orange-pale);
+    padding-block: clamp(32px, 5vw, 64px);
+    border-top: 6px solid var(--plan);
+  }
+  .pv__inner {
+    width: min(100% - 32px, var(--container-wide));
+    margin-inline: auto;
+    display: grid;
+    gap: 28px;
+    align-items: center;
+  }
+  .pv__img :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+  .pv__no {
+    font-family: var(--font-en);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--c-orange);
+  }
+  .pv__title {
+    font-size: clamp(26px, 3.4vw, 36px);
+    line-height: 1.3;
+    margin-top: 6px;
+  }
+  .pv__en {
+    display: block;
+    font-family: var(--font-en);
+    color: var(--plan);
+    font-size: clamp(15px, 1.6vw, 18px);
+    letter-spacing: 0.08em;
+  }
+  .pv__catch {
+    font-weight: 700;
+    color: var(--plan);
+    margin-top: 10px;
+  }
+  .pv__text {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .pv__price {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+    background: #fff;
+    border: 2px solid #d7261e;
+    border-radius: var(--radius);
+    padding: 10px 18px;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .pv__price-label {
+    background: #d7261e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .pv__price strong {
+    color: #d7261e;
+    font-size: clamp(34px, 4vw, 46px);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .pv__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .pv__line {
+    background: #06c755;
+    color: #fff;
+    min-height: 60px;
+  }
+  .pv__line svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .rooms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .room {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+  }
+  .room--wide {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .room :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .room__label {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    background: var(--plan);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .spec {
+    display: grid;
+    gap: 28px;
+  }
+  .spec__list > div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--c-gray-line);
+  }
+  .spec__list dt {
+    font-weight: 700;
+    color: var(--plan);
+  }
+  .spec__material :global(img) {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    border-radius: var(--radius);
+    background: #fff;
+  }
+
+  .inc {
+    position: relative;
+    display: grid;
+    gap: 20px;
+    align-items: center;
+    border: 3px solid var(--plan);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    background: #fff;
+  }
+  .inc__label {
+    display: inline-block;
+    background: #d7261e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+  .inc__price {
+    font-size: clamp(40px, 5vw, 56px);
+    font-weight: 900;
+    color: #d7261e;
+    line-height: 1.2;
+  }
+  .inc__sub {
+    font-weight: 700;
+  }
+  .inc__list {
+    display: grid;
+    gap: 8px;
+  }
+  .inc__list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .inc__list svg {
+    width: 22px;
+    height: 22px;
+    color: var(--c-orange);
+    flex: none;
+  }
+  .inc__sugi {
+    width: 110px;
+    justify-self: end;
+  }
+  .notes {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--c-muted);
+    line-height: 1.9;
+  }
+
+  .others {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .other {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    gap: 14px;
+    align-items: center;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border-left: 5px solid var(--plan);
+  }
+  .other :global(img) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 18 / 13;
+    object-fit: cover;
+  }
+  .other span {
+    display: grid;
+    font-weight: 700;
+    font-size: 17px;
+    padding-right: 10px;
+  }
+  .other small {
+    font-family: var(--font-en);
+    color: var(--plan);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .other em {
+    font-style: normal;
+    color: #d7261e;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .back {
+    font-weight: 700;
+    color: var(--c-orange-dark);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 900px) {
+    .pv__inner {
+      grid-template-columns: 1.35fr 1fr;
+      gap: 44px;
+    }
+    .spec {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 40px;
+    }
+    .inc {
+      grid-template-columns: auto 1fr auto;
+      gap: 36px;
+    }
+  }
+  @media (max-width: 700px) {
+    .rooms {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .others {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .spec__list > div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>

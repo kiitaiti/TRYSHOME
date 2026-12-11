@@ -26,7 +26,7 @@ npm run preview        # dist/ をローカル確認
 
 `.env` が無い／キーが空の場合はサンプルデータ（`src/data/sample-*.json`）でビルドされ、
 記事タイトルに【サンプル】と付いたダミーデータが表示されます。
-Netlify の production コンテキストではキー未設定だとビルドが失敗します（`ALLOW_SAMPLE_DATA=true` で明示的に許可した場合を除く）。
+キー未設定でもビルドは通ります（microCMS 接続後に `REQUIRE_CMS=true` を設定すると、未設定時にビルドを失敗させて誤公開を防げます）。
 
 ## ディレクトリ
 
