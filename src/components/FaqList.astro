@@ -1,0 +1,23 @@
+---
+interface Props { items: readonly { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((f) => (
+    <details class="faq__item">
+      <summary><span class="faq__q">Q</span>{f.q}</summary>
+      <div class="faq__a"><span class="faq__a-mark">A</span><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+<style>
+  .faq { display: grid; gap: 12px; max-width: 860px; margin-inline: auto; }
+  .faq__item { background: #fff; border-radius: var(--radius); border: 1px solid #f3ddc6; }
+  .faq__item summary { display: flex; align-items: center; gap: 12px; padding: 16px 44px 16px 18px; font-weight: 700; cursor: pointer; list-style: none; position: relative; }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--c-orange); border-bottom: 2px solid var(--c-orange); transform: translateY(-70%) rotate(45deg); transition: transform 0.2s; }
+  .faq__item[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq__q, .faq__a-mark { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--font-en); font-weight: 700; background: var(--c-orange); color: #fff; }
+  .faq__a { display: flex; gap: 12px; padding: 0 18px 18px; font-size: 15px; }
+  .faq__a-mark { background: var(--c-black); }
+</style>

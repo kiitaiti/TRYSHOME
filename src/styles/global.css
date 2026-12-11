@@ -647,45 +647,6 @@ main {
   width: 100%;
   height: auto;
 }
-/* 吹き出し付き：右側にスギトラ、左上に吹き出し（旧イラストの構図を踏襲） */
-.sugi--bubble {
-  position: relative;
-  container-type: inline-size;
-  display: flex;
-  justify-content: flex-end;
-}
-.sugi--bubble img {
-  width: 74%;
-  margin-top: 16cqw;
-}
-.sugi__bubble {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  background: #fff;
-  border: max(2px, 1.1cqw) solid var(--c-orange);
-  border-radius: 7cqw;
-  padding: 3.6cqw 5cqw;
-  font-weight: 700;
-  font-size: 7.4cqw;
-  line-height: 1.35;
-  color: var(--c-black);
-  white-space: nowrap;
-  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.08);
-}
-.sugi__bubble::after {
-  content: '';
-  position: absolute;
-  right: 12cqw;
-  bottom: -4.2cqw;
-  width: 6cqw;
-  height: 6cqw;
-  background: #fff;
-  border-right: max(2px, 1.1cqw) solid var(--c-orange);
-  border-bottom: max(2px, 1.1cqw) solid var(--c-orange);
-  transform: rotate(45deg);
-}
 .sugi--abs {
   position: absolute;
   z-index: 2;

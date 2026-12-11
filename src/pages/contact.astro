@@ -8,7 +8,7 @@ import { site } from '@/data/site';
 import { reformCategories } from '@/data/reform';
 ---
 
-<BaseLayout title="お問い合わせ" description={`TRYS HOME（${site.corp}）へのリフォームのご相談・お見積り依頼はこちら。お電話（${site.tel}）またはフォームからお問い合わせください。`}>
+<BaseLayout title="無料相談・お見積り｜町田市のフルリフォーム・防音工事ならTRYS HOME" rawTitle description={`TRYS HOME（${site.corp}）へのフルリフォーム・中古住宅リノベーション・防音工事・リフォームのご相談、お見積り依頼はこちら。お電話（${site.tel}）・フォーム・LINEは24時間受付。`}>
   <PageHero title="お問い合わせ" en="CONTACT" />
   <Breadcrumb items={[{ label: 'お問い合わせ' }]} />
 
@@ -18,14 +18,16 @@ import { reformCategories } from '@/data/reform';
         <div class="contact__sugi"><Sugitora pose="omakase" width={200} loading="eager" /></div>
         <div>
           <p class="lead" style="text-align:left;margin-bottom:10px">リフォームのご相談・お見積りのご依頼は<br class="pc" />お電話またはフォームから</p>
-          <p>「まだ検討中」「概算だけ知りたい」という段階でもお気軽にどうぞ。内容を確認のうえ、担当者よりご連絡いたします。</p>
+          <p>「中古住宅を買ってフルリフォームしたい」「部屋の防音を相談したい」「まずは概算だけ知りたい」という段階でもお気軽にどうぞ。{site.freeEstimate && '現地調査・お見積りは無料です。'}内容を確認のうえ、担当者よりご連絡いたします。</p>
         </div>
       </div>
 
       <div class="contact__tel">
         <p class="contact__tel-label"><Icon name="phone" />お電話でのお問い合わせ</p>
         <a class="contact__tel-number" href={site.telHref}>{site.tel}</a>
-        <p class="note">FAX {site.fax}</p>
+        <p class="note">FAX {site.fax}{site.hours && <> ／ 受付時間 {site.hours}{site.holiday && `（定休日：${site.holiday}）`}</>}</p>
+        <p class="contact__24">LINE・フォームは24時間受付中</p>
+        <a class="btn contact__line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで相談する（写真送付OK）</a>
       </div>
 
       <h2 class="bar-heading">お問い合わせフォーム</h2>
@@ -33,7 +35,7 @@ import { reformCategories } from '@/data/reform';
 
       <form id="contact-form" class="form" name="contact" method="POST" action="/contact/" data-netlify="true" netlify-honeypot="company-website" novalidate>
         <input type="hidden" name="form-name" value="contact" />
-        <p class="hp" aria-hidden="true"><label>会社サイト（入力不要）<input name="company-website" tabindex="-1" autocomplete="off" /></label></p>
+        <p class="hp" hidden><label>この欄は空のままにしてください<input name="company-website" tabindex="-1" autocomplete="off" /></label></p>
 
         <div class="form__row">
           <label for="f-name">お名前 <span class="req">必須</span></label>
@@ -44,23 +46,36 @@ import { reformCategories } from '@/data/reform';
           <div><input id="f-kana" name="kana" type="text" autocomplete="off" maxlength="60" placeholder="例）すぎやま たろう" /></div>
         </div>
         <div class="form__row">
-          <label for="f-tel">お電話番号 <span class="req">必須</span></label>
-          <div><input id="f-tel" name="tel" type="tel" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例）042-719-0651" /><p class="form__err" data-err="tel"></p></div>
+          <label for="f-tel">お電話番号 <span class="req req--either">どちらか必須</span></label>
+          <div><input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="例）042-719-0651" /><p class="form__err" data-err="tel"></p></div>
         </div>
         <div class="form__row">
-          <label for="f-email">メールアドレス <span class="req">必須</span></label>
-          <div><input id="f-email" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" placeholder="例）example@example.com" /><p class="form__err" data-err="email"></p></div>
+          <label for="f-email">メールアドレス <span class="req req--either">どちらか必須</span></label>
+          <div><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="例）example@example.com" /><p class="form__err" data-err="email"></p></div>
         </div>
         <div class="form__row">
           <label for="f-address">ご住所（市区町村まで）</label>
           <div><input id="f-address" name="address" type="text" autocomplete="address-level2" maxlength="120" placeholder="例）東京都町田市" /></div>
         </div>
         <div class="form__row">
+          <label for="f-contact">ご希望の連絡方法</label>
+          <div>
+            <select id="f-contact" name="contact-method">
+              <option value="どちらでも">どちらでも</option>
+              <option value="電話">電話</option>
+              <option value="メール">メール</option>
+            </select>
+          </div>
+        </div>
+        <div class="form__row">
           <label for="f-category">ご相談内容の種類</label>
           <div>
             <select id="f-category" name="category">
               <option value="">選択してください</option>
-              {reformCategories.map((c) => <option value={c.name}>{c.name}</option>)}
+              <option value="フルリフォーム">フルリフォーム</option>
+              <option value="中古住宅リノベーション（購入前のご相談を含む）">中古住宅リノベーション（購入前のご相談を含む）</option>
+              <option value="防音工事">防音工事</option>
+              {reformCategories.filter((c) => !c.featured).map((c) => <option value={c.name}>{c.name}</option>)}
               <option value="新築・その他建築工事">新築・その他建築工事</option>
               <option value="その他">その他</option>
             </select>
@@ -90,6 +105,10 @@ import { reformCategories } from '@/data/reform';
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   if (form) {
+    const preset: Record<string, string> = { full: 'フルリフォーム', reno: '中古住宅リノベーション（購入前のご相談を含む）', sound: '防音工事' };
+    const t = new URLSearchParams(location.search).get('type');
+    const sel = form.querySelector<HTMLSelectElement>('#f-category');
+    if (t && sel && preset[t]) sel.value = preset[t];
     const status = document.getElementById('form-status') as HTMLElement;
     const submitBtn = document.getElementById('form-submit') as HTMLButtonElement;
     const setErr = (name: string, msg: string) => {
@@ -108,11 +127,14 @@ import { reformCategories } from '@/data/reform';
       setErr('name', ''); setErr('tel', ''); setErr('email', ''); setErr('message', ''); setErr('agree', '');
       if (!v('name')) { setErr('name', 'お名前を入力してください。'); ok = false; }
       const tel = v('tel');
-      if (!tel) { setErr('tel', 'お電話番号を入力してください。'); ok = false; }
-      else if (!/^[0-9０-９+\-()（）\s]{8,20}$/.test(tel)) { setErr('tel', 'お電話番号の形式をご確認ください。'); ok = false; }
       const email = v('email');
-      if (!email) { setErr('email', 'メールアドレスを入力してください。'); ok = false; }
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email', 'メールアドレスの形式をご確認ください。'); ok = false; }
+      if (!tel && !email) {
+        setErr('tel', 'お電話番号かメールアドレスのどちらかを入力してください。');
+        setErr('email', 'お電話番号かメールアドレスのどちらかを入力してください。');
+        ok = false;
+      }
+      if (tel && !/^[0-9０-９+\-()（）\s]{8,20}$/.test(tel)) { setErr('tel', 'お電話番号の形式をご確認ください。'); ok = false; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('email', 'メールアドレスの形式をご確認ください。'); ok = false; }
       if (!v('message')) { setErr('message', 'ご相談内容を入力してください。'); ok = false; }
       if (!(form.elements.namedItem('agree') as HTMLInputElement).checked) { setErr('agree', 'プライバシーポリシーへの同意が必要です。'); ok = false; }
       return ok;
@@ -199,6 +221,10 @@ import { reformCategories } from '@/data/reform';
     line-height: 1.2;
     margin: 4px 0;
   }
+  .contact__24 { font-weight: 700; color: var(--c-orange-dark); margin-top: 6px; }
+  .contact__line { background: #06c755; color: #fff; margin-top: 12px; }
+  .contact__line svg { width: 20px; height: 20px; }
+  .req--either { background: #e67e22; }
   .req {
     display: inline-block;
     background: #d9432f;

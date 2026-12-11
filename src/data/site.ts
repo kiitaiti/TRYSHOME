@@ -10,7 +10,7 @@ export const site = {
   corpReading: '株式会社トライス',
   tagline: '住まいのリフォーム、TRYS HOMEにお任せ。',
   description:
-    '東京都町田市のリフォーム会社 TRYS HOME（株式会社TRYS）。水回り・内装・屋根外壁塗装・エクステリアなど住まいのリフォームをご相談ください。職人歴10年以上のプロフェッショナル集団が高品質かつ丁寧な施工でお応えします。',
+    '東京都町田市でフルリフォーム・中古住宅リノベーション・防音工事ならTRYS HOME（株式会社TRYS）。大工・内装下地10年以上の自社職人集団が設計から施工まで一貫対応。建設業許可取得・無料現地調査・LINE相談受付中。',
   postal: '〒194-0014',
   address: '東京都町田市高ケ坂3-13-13',
   tel: '042-719-0651',
@@ -48,6 +48,11 @@ export const site = {
   tiktokId: '@teamtrys',
   /** 公式LINE（提供されたQRコードから読み取り） */
   line: 'https://lin.ee/VATfFN5',
+  /** 営業時間・定休日（未確認のため空欄。確定したら入れると全ページに表示されます） */
+  hours: '',
+  holiday: '',
+  /** 現地調査・見積りが無料か（ロードマップ資料の記載に基づく。要確認） */
+  freeEstimate: true,
   history: [
     { year: '2013年1月', text: '個人事業主として創業。' },
     { year: '2021年3月', text: '東京都町田市にて株式会社TRYS設立。' },
@@ -62,7 +67,8 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: '/reform/', label: 'リフォームメニュー', short: 'リフォーム' },
+  { href: '/reform/full-renovation/', label: 'フルリフォーム', short: 'フルリフォーム' },
+  { href: '/reform/', label: 'リフォームメニュー', short: 'メニュー' },
   { href: '/works/', label: '施工実績', short: '施工実績' },
   { href: '/about/', label: '選ばれる理由', short: '特長' },
   { href: '/company/', label: '会社概要', short: '会社概要' },

@@ -10,7 +10,7 @@ import type { NewsItem } from '@/lib/microcms';
 interface Props { items: NewsItem[]; page: number; total: number }
 const { items, page, total } = Astro.props;
 ---
-<BaseLayout title={page > 1 ? `お知らせ（${page}ページ目）` : 'お知らせ'} description={page > 1 ? `TRYS HOME（株式会社TRYS）からのお知らせ一覧（${page}ページ目）です。` : 'TRYS HOME（株式会社TRYS）からのお知らせ一覧です。'} noindex={page > 1}>
+<BaseLayout title={page > 1 ? `お知らせ（${page}ページ目）` : 'お知らせ'} description="TRYS HOME（株式会社TRYS）からのお知らせ一覧です。" noindex={page > 1}>
   <PageHero title="お知らせ" en="NEWS" />
   <Breadcrumb items={[{ label: 'お知らせ' }]} />
   <section class="section">
@@ -22,7 +22,7 @@ const { items, page, total } = Astro.props;
       </div>
     </div>
   </section>
-  <CtaSection pose="welcome" />
+  <CtaSection pose="peace" />
 </BaseLayout>
 <style>
   .news-wrap { display: grid; gap: 24px; }

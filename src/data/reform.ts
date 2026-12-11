@@ -15,6 +15,7 @@ import photoToilet from '@/assets/photos/photo-toilet.jpg';
 import photoWashstand from '@/assets/photos/photo-washstand.jpg';
 import photoGaisoAfter from '@/assets/photos/photo-gaiso-after.jpg';
 import photoDaiku from '@/assets/photos/photo-daiku.jpg';
+import heroLiving from '@/assets/photos/hero-living.jpg';
 
 export interface ReformSub {
   name: string;
@@ -29,7 +30,7 @@ export interface ReformCategory {
   name: string;
   short: string;
   en: string;
-  icon: 'water' | 'interior' | 'exterior' | 'garden' | 'carpentry' | 'equipment';
+  icon: 'water' | 'interior' | 'exterior' | 'garden' | 'carpentry' | 'equipment' | 'renovation' | 'soundproof';
   lead: string;
   description: string;
   troubles: string[];
@@ -39,9 +40,62 @@ export interface ReformCategory {
   photoAlt: string;
   /** microCMS works の「施工カテゴリー」と対応する値 */
   worksCategory: string;
+  /** 専用ページ（src/pages/reform/<slug>.astro）を持つ重点メニュー */
+  featured?: boolean;
 }
 
 export const reformCategories: ReformCategory[] = [
+  {
+    slug: 'full-renovation',
+    name: 'フルリフォーム・中古住宅リノベーション',
+    short: 'フルリフォーム',
+    en: 'FULL RENOVATION',
+    icon: 'renovation',
+    lead: '中古住宅も、築30〜40年のご自宅・ご実家も。下地からまるごと新しく。',
+    description:
+      '間取り・内装・水回り・断熱まで、住まいをまるごと一新するフルリフォーム。石膏ボード貼り10年以上の経験と木造大工の自社施工で、表面だけでなく壁の裏側・床下の下地や構造から丁寧に仕上げます。中古住宅を購入してのリノベーションもご相談ください。',
+    troubles: [
+      '中古住宅を買って、自分好みにリノベーションしたい',
+      '築30〜40年の自宅・実家をまるごと直したい',
+      '和室とDKをつなげて広いLDKにしたい',
+      '冬の寒さ・結露・床のきしみが気になる',
+      '総額いくらかかるのか、まず目安を知りたい',
+    ],
+    services: [
+      '戸建て・マンションの全面リフォーム',
+      '中古住宅購入前後のリノベーション',
+      '間取り変更・LDK化',
+      '水回りまるごと交換',
+      '断熱・下地・構造まわりの改修',
+    ],
+    subs: [],
+    photo: heroLiving,
+    photoAlt: 'フルリフォームで生まれ変わったリビング',
+    worksCategory: 'フルリフォーム',
+    featured: true,
+  },
+  {
+    slug: 'soundproof',
+    name: '防音工事',
+    short: '防音工事',
+    en: 'SOUNDPROOF',
+    icon: 'soundproof',
+    lead: 'ピアノ・楽器、テレワーク、生活音の対策まで。大工と内装職人のオーダー防音。',
+    description:
+      '防音の性能は「すき間をなくす下地の精度」と「遮音・吸音材の施工品質」で決まります。石膏ボード貼りと木造大工の技術で、お部屋の広さを活かしたオーダーメイドの防音工事をご提案します。',
+    troubles: [
+      'ピアノ・ギターなど楽器を気兼ねなく演奏したい',
+      'テレワーク・Web会議の声が気になる',
+      '子どもの足音やペットの鳴き声が心配',
+      '道路や飛行機の音がうるさい',
+    ],
+    services: ['楽器用の防音室', 'テレワーク・書斎の防音', '壁・床・天井の遮音強化', '内窓（二重窓）・防音サッシの設置'],
+    subs: [],
+    photo: photoDaiku,
+    photoAlt: '防音工事の下地施工',
+    worksCategory: '防音工事',
+    featured: true,
+  },
   {
     slug: 'mizumawari',
     name: '水回りリフォーム',
@@ -200,11 +254,11 @@ export const reformCategories: ReformCategory[] = [
     short: '大工・造作',
     en: 'CARPENTRY',
     icon: 'carpentry',
-    lead: '間取り変更や造作収納、防音工事など、大工の技術を活かした工事。',
+    lead: '間取り変更や造作収納など、大工の技術を活かした工事。',
     description:
-      'TRYS HOMEは木造大工工事を得意としています。間取りの変更、造作家具・収納の製作、防音工事など、既製品では対応しにくいご要望にも職人の技術でお応えします。',
-    troubles: ['部屋の間取りを変えたい', '造り付けの収納がほしい', '音が気になる部屋を防音したい', '古い建具や床の下地を直したい'],
-    services: ['大工工事・木工事', '造作工事（造作家具・収納）', '防音工事', '内装下地工事'],
+      'TRYS HOMEは木造大工工事を得意としています。間取りの変更、造作家具・収納の製作など、既製品では対応しにくいご要望にも職人の技術でお応えします。',
+    troubles: ['部屋の間取りを変えたい', '造り付けの収納がほしい', '古い建具や床の下地を直したい'],
+    services: ['大工工事・木工事', '造作工事（造作家具・収納）', '間仕切り壁の新設・撤去', '内装下地工事'],
     subs: [],
     photo: photoDaiku,
     photoAlt: '木造大工工事の現場',
@@ -235,6 +289,9 @@ export const reformCategories: ReformCategory[] = [
     worksCategory: '住宅設備',
   },
 ];
+
+/** 専用ページを持たない（[slug].astro で生成する）メニュー */
+export const standardCategories = reformCategories.filter((c) => !c.featured);
 
 export const worksCategoryList = reformCategories.map((c) => c.worksCategory);
 

@@ -9,19 +9,22 @@ import TroubleBox from '@/components/TroubleBox.astro';
 import BeforeAfter from '@/components/BeforeAfter.astro';
 import WorkCard from '@/components/WorkCard.astro';
 import CtaSection from '@/components/CtaSection.astro';
-import { reformCategories } from '@/data/reform';
+import PriceGrid from '@/components/PriceGrid.astro';
+import { reformCategories, standardCategories } from '@/data/reform';
+import { priceByCategory } from '@/data/prices';
 import { getWorks, imgUrl, toArray } from '@/lib/microcms';
 
 export async function getStaticPaths() {
-  return reformCategories.map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
+  return standardCategories.map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
 }
 const { cat } = Astro.props;
 const idx = reformCategories.findIndex((c) => c.slug === cat.slug);
 const works = (await getWorks()).filter((w) => toArray(w.category).includes(cat.worksCategory));
 const baWork = works.find((w) => w.beforeImage && w.afterImage);
 const others = reformCategories.filter((c) => c.slug !== cat.slug);
-const poses = ['omakase', 'welcome', 'fists', 'wave', 'kirei', 'bow'] as const;
+const poses = ['omakase', 'peace', 'fists', 'wave', 'kirei', 'bow'] as const;
 const pose = poses[idx % poses.length];
+const prices = priceByCategory(cat.slug);
 ---
 
 <BaseLayout title={cat.name} description={`${cat.name}のご相談はTRYS HOME（東京都町田市）へ。${cat.lead}${cat.description.slice(0, 60)}`}>
@@ -55,7 +58,14 @@ const pose = poses[idx % poses.length];
       <ul class="services">
         {cat.services.map((s) => <li><Icon name="check" />{s}</li>)}
       </ul>
-      <p class="note">※ 建物の状態や工事内容により対応可否が異なる場合があります。費用は現地調査のうえ個別にお見積りいたします。</p>
+      <p class="note">※ 建物の状態や工事内容により対応可否が異なる場合があります。</p>
+
+      {prices.length > 0 && (
+        <>
+          <h2 class="bar-heading" style="margin-top:56px">価格の目安<small>工事費込み・税込</small></h2>
+          <PriceGrid items={prices} />
+        </>
+      )}
     </div>
   </section>
 

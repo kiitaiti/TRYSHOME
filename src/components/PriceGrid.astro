@@ -1,0 +1,32 @@
+---
+import PriceCard from '@/components/PriceCard.astro';
+import type { PriceItem } from '@/data/prices';
+interface Props { items: PriceItem[]; showCategory?: boolean; note?: boolean }
+const { items, showCategory = false, note = true } = Astro.props;
+---
+<div class="price-grid">
+  {items.map((it) => <PriceCard item={it} showCategory={showCategory} />)}
+</div>
+{note && <p class="price-note">
+  ※ 表示価格は一般的な工事の目安です（税込・標準的な工事費込み）。建物の状態・既存設備・選ぶ商品により変動します。<br />
+  ※ 正式な金額は現地調査のうえお見積りいたします。お気軽にご相談ください。
+</p>}
+<style>
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 40px;
+  }
+  .price-note {
+    font-size: 13px;
+    color: var(--c-muted);
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+  @media (max-width: 900px) {
+    .price-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+</style>

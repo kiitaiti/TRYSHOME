@@ -19,6 +19,8 @@ const year = new Date().getFullYear();
       <address class="footer__address">
         {site.postal} {site.address}<br />
         TEL <a href={site.telHref}>{site.tel}</a> ／ FAX {site.fax}<br />
+        {site.hours && <>受付時間 {site.hours}{site.holiday && `（定休日：${site.holiday}）`}<br /></>}
+        LINE・フォームは24時間受付<br />
         <span class="note">{site.license}</span>
       </address>
       <div class="footer__sns">

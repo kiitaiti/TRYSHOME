@@ -14,12 +14,10 @@ interface Props {
   noindex?: boolean;
   /** トップページのみ true（ロード演出を有効化） */
   isHome?: boolean;
-  /** title にすでにサイト名が含まれている場合 true（「｜TRYS HOME（株式会社TRYS）」を付けない） */
-  titleIncludesBrand?: boolean;
-  /** og:image / twitter:image の代替テキスト */
-  ogImageAlt?: string;
-  /** ページ固有の構造化データ（JSON-LD）。サイト共通の事業者情報とは別に出力 */
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** ページ固有の構造化データ（FAQPage など） */
+  jsonLd?: object[];
+  /** true のとき title をそのまま使う（サイト名を付けない） */
+  rawTitle?: boolean;
 }
 const {
   title,
@@ -28,22 +26,13 @@ const {
   ogType = 'website',
   noindex = false,
   isHome = false,
-  titleIncludesBrand = false,
-  ogImageAlt,
-  jsonLd,
+  jsonLd = [],
+  rawTitle = false,
 } = Astro.props;
 
-const fullTitle = title
-  ? titleIncludesBrand
-    ? title
-    : `${title}｜${site.brand}（${site.corp}）`
-  : `${site.brand}｜東京都町田市のリフォーム会社（${site.corp}）`;
-const metaDescription = description.replace(/\s+/g, ' ').trim() || site.description;
+const fullTitle = title && rawTitle ? title : title ? `${title}｜${site.brand}` : `${site.brand}｜東京都町田市のリフォーム会社（${site.corp}）`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
-// </script> 等で JSON-LD が途切れないよう "<" をエスケープ
-const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
-const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
@@ -52,7 +41,7 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={metaDescription} />
+    <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -61,16 +50,11 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:site_name" content={`${site.brand}（${site.corp}）`} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={metaDescription} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
-    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={metaDescription} />
-    <meta name="twitter:image" content={ogImageUrl} />
-    {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,8 +95,13 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <script is:inline type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'HomeAndConstructionBusiness',
+      '@id': new URL('/#business', Astro.site).toString(),
       name: `${site.brand}（${site.corp}）`,
+      alternateName: [site.brand, site.corp],
+      description: site.description,
       url: Astro.site?.toString(),
+      logo: new URL('/ogp.png', Astro.site).toString(),
+      image: new URL('/ogp.png', Astro.site).toString(),
       telephone: site.tel,
       faxNumber: site.fax,
       address: {
@@ -124,9 +113,11 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         addressCountry: 'JP',
       },
       areaServed: site.serviceAreaList,
-      sameAs: [site.instagram],
+      knowsAbout: ['フルリフォーム', '中古住宅リノベーション', '防音工事', '水回りリフォーム', '内装工事', '外壁塗装', '木造大工工事'],
+      sameAs: [site.instagram, site.tiktok, site.line],
+      ...(site.hours ? { openingHours: site.hours } : {}),
     })} />
-    {pageJsonLd.map((data) => <script is:inline type="application/ld+json" set:html={toJsonLd(data)} />)}
+    {jsonLd.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...d })} />)}
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>

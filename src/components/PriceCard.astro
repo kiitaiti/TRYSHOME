@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@/components/Icon.astro';
+import { site } from '@/data/site';
+import { reformCategories } from '@/data/reform';
+import { yen, type PriceItem } from '@/data/prices';
+interface Props { item: PriceItem; showCategory?: boolean }
+const { item, showCategory = false } = Astro.props;
+const cat = reformCategories.find((c) => c.slug === item.category);
+---
+<article class="price-card">
+  <div class="price-card__img">
+    {item.photo ? (
+      <Image src={item.photo} alt={item.name} width={480} height={480} loading="lazy" />
+    ) : (
+      <div class="price-card__noimg" aria-hidden="true">{cat && <Icon name={cat.icon} />}<span>{item.name}</span></div>
+    )}
+    {showCategory && cat && <a class="price-card__cat" href={`/reform/${cat.slug}/`}>{cat.short}</a>}
+  </div>
+  <div class="price-card__body">
+    <h3 class="price-card__catch">{item.catch}</h3>
+    <p class="price-card__name">{item.name}</p>
+    <ul class="price-card__spec">{item.spec.map((s) => <li>{s}</li>)}</ul>
+    <div class="price-card__price">
+      <span class="price-card__label">工事費込みの目安</span>
+      <p class="price-card__amount">
+        {item.unit && <span class="price-card__unit">{item.unit}</span>}
+        <strong>{yen(item.price)}</strong><span class="price-card__yen">円〜</span><span class="price-card__tax">(税込{item.priceNote ? `・${item.priceNote}` : ''})</span>
+      </p>
+    </div>
+    <div class="price-card__btns">
+      <a class="price-card__btn price-card__btn--line" href={site.line} target="_blank" rel="noopener"><Icon name="chat" />LINEで相談</a>
+      <a class="price-card__btn price-card__btn--est" href="/contact/">見積り依頼</a>
+    </div>
+  </div>
+</article>
+<style>
+  .price-card {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    background: var(--c-gray-bg);
+    min-height: 100%;
+  }
+  .price-card__img {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+  }
+  .price-card__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .price-card__noimg {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+    background: var(--c-orange-light);
+    color: var(--c-orange);
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    padding: 12px;
+  }
+  .price-card__noimg svg {
+    width: 56px;
+    height: 56px;
+  }
+  .price-card__noimg span {
+    color: var(--c-black);
+  }
+  .price-card__cat {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    background: var(--c-orange);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 0 4px 4px 0;
+  }
+  .price-card__body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .price-card__catch {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    border-left: 4px solid var(--c-orange);
+    padding-left: 10px;
+  }
+  .price-card__name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .price-card__spec {
+    font-size: 12px;
+    color: var(--c-muted);
+    line-height: 1.6;
+    margin-top: 2px;
+  }
+  .price-card__price {
+    margin-top: auto;
+    padding-top: 12px;
+    text-align: center;
+  }
+  .price-card__label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-muted);
+    border-bottom: 1px solid var(--c-gray-line);
+    padding: 0 8px 2px;
+  }
+  .price-card__amount {
+    color: #d7261e;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+  .price-card__unit {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-black);
+    margin-right: 6px;
+  }
+  .price-card__amount strong {
+    font-family: var(--font-en);
+    font-size: clamp(26px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .price-card__yen {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .price-card__tax {
+    font-size: 12px;
+  }
+  .price-card__btns {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .price-card__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 10px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .price-card__btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .price-card__btn--line {
+    background: #06c755;
+  }
+  .price-card__btn--est {
+    background: var(--c-orange);
+  }
+  .price-card__btn:hover {
+    opacity: 0.88;
+  }
+  @media (max-width: 480px) {
+    .price-card {
+      grid-template-columns: 40% minmax(0, 1fr);
+    }
+    .price-card__body {
+      padding: 12px 12px 14px;
+    }
+    .price-card__catch {
+      font-size: 15px;
+    }
+    .price-card__amount strong {
+      font-size: 24px;
+    }
+  }
+</style>

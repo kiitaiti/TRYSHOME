@@ -1,0 +1,189 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+import Sugitora from '@/components/Sugitora.astro';
+import Icon from '@/components/Icon.astro';
+import TroubleBox from '@/components/TroubleBox.astro';
+import PriceGrid from '@/components/PriceGrid.astro';
+import WorkCard from '@/components/WorkCard.astro';
+import FaqList from '@/components/FaqList.astro';
+import CtaSection from '@/components/CtaSection.astro';
+import { findReform } from '@/data/reform';
+import { priceByCategory } from '@/data/prices';
+import { soundFaqs } from '@/data/landing';
+import { faqJsonLd } from '@/lib/faq';
+import { getWorks, toArray } from '@/lib/microcms';
+import photoDaiku from '@/assets/photos/photo-daiku.jpg';
+
+const cat = findReform('soundproof')!;
+const works = (await getWorks()).filter((w) => toArray(w.category).includes(cat.worksCategory)).slice(0, 6);
+const prices = priceByCategory('soundproof');
+
+const kinds = [
+  { title: '楽器用の防音室', text: 'ピアノ・ギター・管楽器などを、時間を気にせず演奏できるお部屋に。', icon: 'music' as const },
+  { title: 'テレワーク・配信の防音', text: 'Web会議の声や、ゲーム配信・動画撮影の音漏れを抑えます。', icon: 'chat' as const },
+  { title: '生活音の対策', text: '子どもの足音、ペットの鳴き声、隣室への話し声などの対策に。', icon: 'interior' as const },
+  { title: '外からの騒音対策', text: '道路の車の音や飛行機の音を、内窓・防音サッシ・壁の防音で軽減。', icon: 'exterior' as const },
+];
+
+const levels = [
+  { level: 'D-30', text: 'ふつうの会話は小さく聞こえる。ピアノの音ははっきり聞こえる' },
+  { level: 'D-40', text: '大きな声はかすかに聞こえる。ピアノの音は小さく聞こえる' },
+  { level: 'D-50', text: '大きな声はほとんど聞こえない。ピアノの音はかすかに聞こえる' },
+  { level: 'D-60', text: 'ピアノの音もほぼ聞こえない（夜間の演奏を想定した本格防音）' },
+];
+---
+
+<BaseLayout
+  title="町田市の防音工事・防音室リフォーム｜大工・内装職人のTRYS HOME"
+  rawTitle
+  description="町田市の防音工事・防音室リフォームはTRYS HOMEへ。ピアノ・楽器、テレワーク、生活音、外からの騒音まで。石膏ボード貼り10年以上の内装職人と大工による、お部屋の広さを活かすオーダー防音。"
+  jsonLd={[faqJsonLd(soundFaqs)]}
+>
+  <PageHero title="町田市の防音工事・防音室リフォーム" en="SOUNDPROOF" image={photoDaiku} alt="防音工事の下地施工" />
+  <Breadcrumb items={[{ label: 'リフォームメニュー', href: '/reform/' }, { label: '防音工事' }]} />
+
+  <section class="section">
+    <div class="container">
+      <div class="intro">
+        <div>
+          <p class="intro__en">SOUNDPROOF</p>
+          <h2 class="intro__title">音の悩みを、<br />壁の中から解決します。</h2>
+          <p>{cat.description}</p>
+          <div style="margin-top:20px"><TroubleBox items={cat.troubles} /></div>
+        </div>
+        <div class="intro__sugi"><Sugitora pose="thumbs" width={260} loading="eager" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-gray">
+    <div class="container">
+      <SectionTitle en="MENU" ja="対応できる防音工事" />
+      <ul class="kinds">
+        {kinds.map((k) => (
+          <li class="kind reveal">
+            <span class="kind__icon"><Icon name={k.icon} /></span>
+            <h3>{k.title}</h3>
+            <p>{k.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container why">
+      <div>
+        <SectionTitle en="WHY" ja="TRYS HOMEが防音工事に強い理由" align="left" />
+        <p>
+          防音の性能は、遮音材そのものよりも<strong>「すき間をなくす下地の精度」</strong>と<strong>「遮音シート・吸音材・石膏ボードの施工品質」</strong>で大きく変わります。
+        </p>
+        <p style="margin-top:12px">
+          TRYS HOMEは石膏ボード貼り専門として10年以上、さらに木造大工工事を自社で行っています。石膏ボードの二重貼りや遮音下地づくりを得意とする職人が施工するので、
+          既製品のユニット防音室のようにお部屋を狭くせず、空間を活かしたオーダーメイドの防音が可能です。
+        </p>
+      </div>
+      <figure class="why__img">
+        <Image src={photoDaiku} alt="大工工事の現場" width={720} height={540} loading="lazy" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section bg-orange-pale">
+    <div class="container">
+      <h2 class="bar-heading">防音レベルの目安（遮音等級 D値）</h2>
+      <p style="margin-bottom:16px">D値は、壁や床がどのくらい音をさえぎるかを表す数値で、数字が大きいほど防音性能が高くなります。</p>
+      <div class="levels">
+        {levels.map((l) => (
+          <div class="level"><span class="level__d">{l.level}</span><span>{l.text}</span></div>
+        ))}
+      </div>
+      <p class="note" style="margin-top:10px">※ 聞こえ方は一般的な目安です。音源の大きさ・建物の構造・時間帯によって変わります。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="bar-heading">防音工事の費用の目安<small>工事費込み・税込</small></h2>
+      <PriceGrid items={prices} />
+    </div>
+  </section>
+
+  <section class="section-tight bg-gray">
+    <div class="container">
+      <div class="subsidy">
+        <h2 class="subsidy__title">厚木飛行場周辺の住宅防音工事助成について</h2>
+        <p>
+          町田市の一部地域は、防衛省による「住宅防音工事」の助成の対象になっている場合があります。対象地域や受付状況は見直されることがあるため、
+          まずは防衛省（南関東防衛局）・町田市の窓口でご確認ください。助成の対象外の工事や、ピアノ・テレワーク向けの一般的な防音工事は、TRYS HOMEにご相談ください。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {works.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2 class="bar-heading">防音工事の施工事例</h2>
+        <div class="grid grid--3">{works.map((w) => <WorkCard work={w} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section bg-orange-light">
+    <div class="container">
+      <SectionTitle en="FAQ" ja="防音工事のよくあるご質問" />
+      <FaqList items={soundFaqs} />
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <a class="xlink" href="/reform/full-renovation/">
+        <span class="xlink__icon"><Icon name="renovation" /></span>
+        <span class="xlink__body"><strong>フルリフォームと同時の防音工事も</strong>壁・床を開けるタイミングなら、防音下地を効率よく施工できます。</span>
+        <span class="xlink__arrow">›</span>
+      </a>
+    </div>
+  </section>
+
+  <CtaSection pose="wave" />
+</BaseLayout>
+
+<style>
+  .intro { display: grid; gap: 24px; align-items: center; }
+  .intro__en { font-family: var(--font-en); font-weight: 700; color: var(--c-orange); letter-spacing: 0.15em; font-size: 14px; }
+  .intro__title { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.45; margin: 6px 0 16px; }
+  .intro__sugi { width: clamp(150px, 22vw, 240px); margin-inline: auto; }
+  .kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .kind { background: #fff; border-radius: var(--radius-lg); padding: 24px 18px; text-align: center; border: 1px solid var(--c-gray-line); }
+  .kind__icon { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--c-orange); color: #fff; }
+  .kind__icon svg { width: 30px; height: 30px; }
+  .kind h3 { font-size: 17px; margin: 12px 0 6px; }
+  .kind p { font-size: 14px; color: var(--c-muted); text-align: left; }
+  .why { display: grid; gap: 28px; align-items: center; }
+  .why__img img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+  .why strong { color: var(--c-orange-dark); }
+  .levels { display: grid; gap: 8px; }
+  .level { display: grid; grid-template-columns: 90px 1fr; gap: 14px; align-items: center; background: #fff; border-radius: 6px; padding: 12px 16px; border: 1px solid #f3ddc6; }
+  .level__d { font-family: var(--font-en); font-weight: 700; font-size: 22px; color: var(--c-orange); }
+  .subsidy { background: #fff; border: 2px solid var(--c-orange); border-radius: var(--radius-lg); padding: 24px 26px; }
+  .subsidy__title { font-size: 19px; color: var(--c-orange-dark); margin-bottom: 8px; }
+  .xlink { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; border: 2px solid var(--c-black); border-radius: var(--radius-lg); padding: 20px 24px; background: #fff; }
+  .xlink:hover { background: var(--c-orange-pale); opacity: 1; }
+  .xlink__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c-orange); color: #fff; }
+  .xlink__icon svg { width: 30px; height: 30px; }
+  .xlink__body { font-size: 14px; }
+  .xlink__body strong { display: block; font-size: 18px; margin-bottom: 2px; }
+  .xlink__arrow { font-size: 30px; color: var(--c-orange); font-weight: 700; }
+  @media (min-width: 900px) {
+    .intro { grid-template-columns: 1.4fr 1fr; gap: 48px; }
+    .why { grid-template-columns: 1.2fr 1fr; gap: 48px; }
+  }
+  @media (max-width: 900px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .kinds { grid-template-columns: minmax(0, 1fr); } .level { grid-template-columns: 70px 1fr; } }
+</style>

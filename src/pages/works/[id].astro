@@ -26,9 +26,16 @@ const specs: { label: string; value: string }[] = [
   { label: '工事内容', value: work.workContent },
   { label: '施工エリア', value: work.area ?? '' },
   { label: '建物種別', value: work.buildingType ?? '' },
+  { label: '築年数', value: work.buildingAge ?? '' },
   { label: '工期', value: work.period ?? '' },
   { label: '費用', value: work.cost ?? '' },
 ].filter((s) => s.value && s.value.trim() !== '');
+const stories = [
+  { label: 'ご相談のきっかけ・お悩み', text: work.concern ?? '' },
+  { label: 'TRYS HOMEからのご提案・職人のポイント', text: work.proposal ?? '' },
+  { label: '施工後の変化とお客様の声', text: work.voice ?? '' },
+  { label: '担当者からの一言', text: work.staffComment ?? '' },
+].filter((x) => x.text.trim() !== '');
 const description = `${work.title}｜${work.workContent}${work.area ? `（${work.area}）` : ''}。${excerpt(work.body, 80)}`;
 ---
 
@@ -71,9 +78,22 @@ const description = `${work.title}｜${work.workContent}${work.area ? `（${work
       }
 
       {
+        stories.length > 0 && (
+          <section class="work__story">
+            {stories.map((st, i) => (
+              <div class="story">
+                <h2 class="story__title"><span class="story__no">{String(i + 1).padStart(2, '0')}</span>{st.label}</h2>
+                <p class="story__text">{st.text}</p>
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      {
         work.body && (
           <section class="work__body">
-            <h2 class="bar-heading">工事の内容</h2>
+            <h2 class="bar-heading">{stories.length > 0 ? '詳しい工事内容' : '工事の内容'}</h2>
             <div class="prose" set:html={work.body} />
           </section>
         )
@@ -155,6 +175,32 @@ const description = `${work.title}｜${work.workContent}${work.area ? `（${work
   .work__sugi {
     width: 120px;
     margin: 16px 0 0 auto;
+  }
+  .work__story {
+    margin-top: 48px;
+    display: grid;
+    gap: 20px;
+  }
+  .story {
+    border-left: 4px solid var(--c-orange);
+    background: var(--c-orange-pale);
+    padding: 16px 20px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .story__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+  }
+  .story__no {
+    font-family: var(--font-en);
+    color: var(--c-orange);
+    font-size: 22px;
+  }
+  .story__text {
+    margin-top: 6px;
+    white-space: pre-line;
   }
   .work__ba,
   .work__body,

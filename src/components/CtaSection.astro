@@ -2,7 +2,7 @@
 import Sugitora from '@/components/Sugitora.astro';
 import Icon from '@/components/Icon.astro';
 import { site } from '@/data/site';
-interface Props { pose?: 'omakase' | 'fists' | 'thumbs' | 'welcome' | 'wave' }
+interface Props { pose?: 'omakase' | 'fists' | 'peace' | 'wave' }
 const { pose = 'wave' } = Astro.props;
 ---
 <section class="cta" aria-labelledby="cta-title">
@@ -15,7 +15,7 @@ const { pose = 'wave' } = Astro.props;
       <h2 id="cta-title" class="cta__title">住まいのこと、まずはお気軽にご相談ください</h2>
       <p class="cta__text">
         「ここだけ直したい」「何から相談すればいいか分からない」という段階でも大丈夫です。<br class="pc" />
-        お電話またはフォームからお問い合わせください。内容を確認のうえ、担当者よりご連絡いたします。
+        お電話・フォーム・LINEからお問い合わせください。{site.freeEstimate && '現地調査・お見積りは無料です。'}LINE・フォームは24時間受付中です。
       </p>
       <div class="cta__actions">
         <a class="cta__tel" href={site.telHref}>

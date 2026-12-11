@@ -1,5 +1,42 @@
 [
   {
+    "id": "sample-full-renovation",
+    "title": "【サンプル】【町田市〇〇町】築35年の中古戸建てフルリフォーム（記載例）",
+    "mainImage": {
+      "url": "/sample/hero-living.jpg",
+      "width": 2000,
+      "height": 1500
+    },
+    "category": [
+      "フルリフォーム"
+    ],
+    "area": "（サンプル）東京都町田市〇〇町",
+    "buildingType": "木造戸建て",
+    "buildingAge": "（サンプル）築35年",
+    "workContent": "間取り変更・内装全面改修・水回り4点交換",
+    "period": "（サンプル）約2か月",
+    "cost": "（サンプル）〇〇万円〜〇〇万円",
+    "gallery": [
+      {
+        "url": "/sample/photo-daiku.jpg",
+        "width": 1440,
+        "height": 1080
+      },
+      {
+        "url": "/sample/hero-dining.jpg",
+        "width": 2000,
+        "height": 1333
+      }
+    ],
+    "concern": "（記載例）中古住宅の購入にあたり、和室とDKをつなげて広いLDKにしたい。冬の寒さも気になる。",
+    "proposal": "（記載例）解体後に柱と土台の状態を大工が確認し、抜けない柱を活かしたLDKプランをご提案。床下と壁に断熱材を追加しました。",
+    "voice": "（記載例）施工後の変化と、お客様からいただいた実際の感想を2〜3行で記載します。",
+    "staffComment": "（記載例）担当者・職人からの一言。「町田市で同様の工事をご検討中の方は、お気軽にLINEでご相談ください。」",
+    "body": "<p>サンプルデータです。ロードマップ資料の「勝てる施工事例テンプレート」に沿った入力例で、実在の案件ではありません。microCMS で各項目を入力すると、このページのように表示されます。</p>",
+    "featured": true,
+    "publishedAt": "2026-06-15T00:00:00.000Z"
+  },
+  {
     "id": "sample-bath",
     "title": "【サンプル】浴室をユニットバスへ交換",
     "mainImage": {
